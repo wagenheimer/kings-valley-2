@@ -48,6 +48,60 @@
   "author": { "@type": "Person", "name": "wagenheimer", "url": "https://github.com/wagenheimer" }
 }
 </script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is this an official Konami release?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It is an independent reconstruction and preservation project. King's Valley II: The Seal of El Giza and its original content belong to Konami." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to own the cartridge?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The project ships no ROM and no extracted assets. You supply a supported cartridge image, and extraction runs locally on your machine." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is King's Valley 2 the same game as King's Valley II?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Both spellings refer to the 1988 Konami MSX sequel, The Seal of El Giza. This project targets the MSX1 and MSX2 cartridge releases and the Edit Contest cartridge." }
+    },
+    {
+      "@type": "Question",
+      "name": "Which platforms are supported?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Release packages are published for Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Windows runtime behaviour has had the most hands-on validation; the other packages are built by CI." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need openMSX or an MSX BIOS?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. Extraction is implemented in C# inside the application, so neither an emulator nor a BIOS image is required." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the Edit Contest edition?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A separate cartridge with 20 custom-stage contest entries, grouped by four publication awards with five authors each. It has its own graphics, audio, records and save slots, and never borrows the original campaign's assets." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I build and share my own stages?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The level editor exports portable .kv2level documents. They contain level data only, and recipients need the matching cartridge extraction to play them." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the source code open source?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The original source code is MIT licensed. Konami content is not included, and the bundled FRS enhancement patches keep their own non-commercial terms. See the license and notices in the repository." }
+    },
+    {
+      "@type": "Question",
+      "name": "Where do I report a bug or follow development?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Use the GitHub issue tracker. Releases and full release notes are on the releases page." }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
