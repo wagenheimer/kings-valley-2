@@ -1,11 +1,13 @@
 # King's Valley II — The Seal of El Giza
 
-A C# reconstruction of Konami's 1988 MSX puzzle platformer, supporting **MSX1**, **MSX2** and the **Edit Contest** edition. Built with .NET 10, MonoGame, Nez and Gum.
+A C# reconstruction of Konami's 1988 MSX puzzle platformer **King's Valley II: The Seal of El Giza**, also written *King's Valley 2*, supporting **MSX1**, **MSX2** and the **Edit Contest** edition. Built with .NET 10, MonoGame, Nez and Gum.
 
 [![CI](https://github.com/wagenheimer/KingsValley2/actions/workflows/ci.yml/badge.svg)](https://github.com/wagenheimer/KingsValley2/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 Explore connected pyramid rooms, collect every soulstone and reach the exit. Tools, thrown weapons, mummies, rotating doors and collapsing terrain turn each stage into a puzzle. The project reconstructs behavior from cartridge routines and extracts graphics, stages and audio from a supported ROM supplied by the player.
+
+Read the release story: [King's Valley 2: The Remake I Always Wanted to Build](https://wagenheimer.com/blog/kings-valley-ii-remake-dream-level-editor).
 
 <p align="center">
   <img src="docs/en/media/msx_comparison.png" width="100%" alt="The original campaign rendered with MSX2 and MSX1 graphics">
@@ -13,7 +15,7 @@ Explore connected pyramid rooms, collect every soulstone and reach the exit. Too
 
 **No cartridge ROM is included.** Extraction runs inside the application in C#; it does not require openMSX or an installed MSX BIOS. The bundled FRS patch has a separate non-commercial license.
 
-[Get started](#get-started) · [Edit Contest](#edit-contest-edition) · [Accepted ROMs](#exact-supported-cartridges) · [Build](#build-from-source) · [Documentation](#documentation)
+[Website](https://wagenheimer.github.io/KingsValley2/) · [Get started](#get-started) · [Edit Contest](#edit-contest-edition) · [Accepted ROMs](#exact-supported-cartridges) · [Build](#build-from-source) · [Documentation](#documentation) · [FAQ](#frequently-asked-questions)
 
 ## What you can play
 
@@ -303,7 +305,39 @@ tests/                      Automated checks and optional local-ROM comparisons
 third_party/FRS/            Complete original patch archive and attribution
 ```
 
+## Frequently asked questions
+
+### Is this an official Konami release?
+
+No. It is an independent reconstruction and preservation project. **King's Valley II: The Seal of El Giza** and its original content belong to Konami.
+
+### Do I need to own the cartridge?
+
+Yes. The repository ships no ROM, extracted graphics or recorded audio. You supply a supported cartridge image, and extraction runs locally on your machine.
+
+### Is "King's Valley 2" the same game as "King's Valley II"?
+
+Yes. Both spellings refer to Konami's 1988 MSX sequel, *The Seal of El Giza*. This project supports the MSX1 and MSX2 cartridge releases and the Edit Contest cartridge.
+
+### Which platforms are supported?
+
+Release packages target Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Windows has had the most hands-on validation; the other packages are built by CI.
+
+### Do I need openMSX or an MSX BIOS?
+
+No. Extraction is implemented in C# inside the application, so neither an emulator nor a BIOS image is required.
+
+### Can I create and share my own stages?
+
+Yes. The level editor exports portable `.kv2level` documents. They contain level data only; recipients need the matching cartridge extraction to play them.
+
+### Is the source code open source?
+
+The original source code, documentation and tooling are MIT licensed. Konami content is not included, and the bundled FRS enhancement patches keep their own non-commercial terms. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+
 ## Credits and distribution
+
+The original source code, documentation and tooling in this repository are released under the [MIT license](LICENSE). Konami content is not included in that grant; see [NOTICE.md](NOTICE.md) for the full scope, including the FRS patch terms.
 
 **King's Valley II: The Seal of El Giza** and its original game content belong to **Konami**. This is an independent reconstruction and preservation project, not an official Konami release. Complete cartridge ROMs and extracted game asset packages are not distributed in this repository; obtain and supply your own supported ROM.
 

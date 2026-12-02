@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King's Valley 2 — MSX2 remake for PC (open source)</title>
+<meta name="description" content="A faithful King's Valley II reconstruction for Windows, Linux and macOS. Native MSX1 and MSX2 graphics, all 60 stages, the 20 Edit Contest challenges and a full level editor. Bring your own cartridge.">
+<link rel="canonical" href="https://wagenheimer.github.io/KingsValley2/">
+<meta name="theme-color" content="#0b0907">
+<meta name="author" content="wagenheimer">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="King's Valley II">
+<meta property="og:title" content="King's Valley 2 — MSX2 remake for PC">
+<meta property="og:description" content="A faithful reconstruction of Konami's 1988 MSX puzzle platformer, with native MSX1 and MSX2 graphics and a full level editor. Open source, no ROM included.">
+<meta property="og:url" content="https://wagenheimer.github.io/KingsValley2/">
+<meta property="og:image" content="https://wagenheimer.github.io/KingsValley2/assets/msx_comparison.png">
+<meta property="og:image:alt" content="The same King's Valley II stage rendered with MSX2 and MSX1 graphics">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="King's Valley 2 — MSX2 remake for PC">
+<meta name="twitter:description" content="A faithful reconstruction of Konami's 1988 MSX puzzle platformer. Open source, no ROM included.">
+<meta name="twitter:image" content="https://wagenheimer.github.io/KingsValley2/assets/msx_comparison.png">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "King's Valley II: The Seal of El Giza",
+  "alternateName": ["King's Valley 2", "King's Valley II", "Kings Valley 2", "王家の谷 エルギーザの封印"],
+  "description": "An open-source reconstruction of Konami's 1988 MSX puzzle platformer, supporting the MSX1 and MSX2 presentations and the 20-challenge Edit Contest cartridge.",
+  "url": "https://wagenheimer.github.io/KingsValley2/",
+  "image": "https://wagenheimer.github.io/KingsValley2/assets/msx_comparison.png",
+  "screenshot": "https://wagenheimer.github.io/KingsValley2/assets/showcase_action.gif",
+  "applicationCategory": "Game",
+  "applicationSubCategory": "Puzzle platformer",
+  "operatingSystem": "Windows 10 or later, Linux, macOS",
+  "gamePlatform": ["Windows", "Linux", "macOS"],
+  "genre": ["Puzzle", "Platformer"],
+  "playMode": "SinglePlayer",
+  "inLanguage": ["en", "ja"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "license": "https://github.com/wagenheimer/KingsValley2/blob/main/LICENSE",
+  "codeRepository": "https://github.com/wagenheimer/KingsValley2",
+  "sameAs": ["https://github.com/wagenheimer/KingsValley2"],
+  "author": { "@type": "Person", "name": "wagenheimer", "url": "https://github.com/wagenheimer" }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">King's Valley <em>II</em></span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav">
+        <li><a href="#play">Play</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
+        <li><a href="#how">Setup</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a class="nav-cta" href="https://github.com/wagenheimer/KingsValley2/releases/latest">Download</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Open-source reconstruction · Konami MSX2, 1988</p>
+      <h1>King's Valley II<span class="h1-sub">The Seal of El Giza</span></h1>
+      <p class="lede">
+        A faithful, unofficial reconstruction of the 1988 Konami puzzle platformer for
+        Windows, Linux and macOS. Native <strong>MSX1</strong> and <strong>MSX2</strong> graphics,
+        all 60 original stages, the 20 <strong>Edit Contest</strong> challenges and a full level editor.
+        Built with .NET, MonoGame, Nez and Gum.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/wagenheimer/KingsValley2/releases/latest">Download for desktop</a>
+        <a class="btn btn-ghost" href="https://github.com/wagenheimer/KingsValley2">Read the source</a>
+      </div>
+      <ul class="chips">
+        <li>Windows · Linux · macOS</li>
+        <li>No ROM included</li>
+        <li>MIT licensed source</li>
+      </ul>
+    </div>
+
+    <div class="wrap">
+      <figure class="hero-figure">
+        <img src="assets/msx_comparison.png" width="1560" height="686"
+             alt="The same King's Valley II stage rendered with native MSX2 and MSX1 graphics">
+        <figcaption>One campaign, two native presentations. The same stage data drawn with MSX2 SCREEN 5 and MSX1 SCREEN 2 artwork extracted from the cartridge.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="play" class="section">
+    <div class="wrap">
+      <p class="section-label">What you can play</p>
+      <h2>Three ways into the pyramid</h2>
+      <div class="cards">
+        <article class="card">
+          <p class="card-kicker">Original · MSX2</p>
+          <h3>60 stages, native SCREEN 5</h3>
+          <p>Mural animation, palette cycling and the original campaign flow, reconstructed from the cartridge routines.</p>
+        </article>
+        <article class="card">
+          <p class="card-kicker">Original · MSX1</p>
+          <h3>60 stages, native SCREEN 2</h3>
+          <p>Square pixels at 256×192, centered in the MSX2 frame with ten black rows above and below. No stretching, ever.</p>
+        </article>
+        <article class="card">
+          <p class="card-kicker">Edit Contest</p>
+          <h3>20 separate challenges</h3>
+          <p>Four publication awards, five authors each, six visual themes, and its own completion records and save slots.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section section-alt">
+    <div class="wrap">
+      <p class="section-label">Why this port</p>
+      <h2>Extraction instead of redistribution</h2>
+      <p class="section-lede">
+        No ROM, no ripped art and no recorded audio ships with the project. The application reads your
+        own cartridge and rebuilds screens, rooms and music from the native data at runtime.
+      </p>
+      <div class="feature-grid">
+        <article class="feature">
+          <h3>Runs without openMSX</h3>
+          <p>Extraction is implemented in C# inside the application. No emulator, no MSX BIOS and no external tools.</p>
+        </article>
+        <article class="feature">
+          <h3>Level editor</h3>
+          <p>Paint terrain, place tools and enemies, connect rooms and play-test without leaving the workspace. Save portable <code>.kv2level</code> files.</p>
+        </article>
+        <article class="feature">
+          <h3>Save states</h3>
+          <p>Three slots with viewport thumbnails, kept separate between the original campaign and Contest.</p>
+        </article>
+        <article class="feature">
+          <h3>Offline English Contest</h3>
+          <p>Supported Japanese Contest cartridges receive the bundled FRS patch on a private copy. Your ROM is never modified.</p>
+        </article>
+        <article class="feature">
+          <h3>Authentic audio</h3>
+          <p>PSG and SCC register writes are captured from each cartridge's own driver, then replayed by a chip emulator.</p>
+        </article>
+        <article class="feature">
+          <h3>Measured, not invented</h3>
+          <p>Movement, timers and item behaviour follow counters read from the ROM at the original ~30 Hz tick.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots" class="section">
+    <div class="wrap">
+      <p class="section-label">Screenshots</p>
+      <h2>Captured from the port</h2>
+      <div class="gallery">
+        <figure>
+          <img src="assets/showcase_action.gif" width="512" height="424" loading="lazy"
+               alt="Vick moving through the first stage past ladders, tools and soulstones">
+          <figcaption>Explore, collect every soulstone and reach the exit.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/showcase_msx.gif" width="512" height="424" loading="lazy"
+               alt="The original campaign shown with native MSX1 and MSX2 graphics">
+          <figcaption>Switch compatible art sets at any time with F11.</figcaption>
+        </figure>
+        <figure class="wide">
+          <img src="assets/showcase_editor.gif" width="800" height="450" loading="lazy"
+               alt="Desktop level editor with tile palettes, Inspector and connected full-stage workspace">
+          <figcaption>Room and full-stage views share one editable document, with play-test in place.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/contest_title.png" width="1024" height="848" loading="lazy"
+               alt="English Edit Contest opening screen: Custom stage Contest, Best Entries Collection">
+          <figcaption>The Edit Contest collection with its native selectors.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/rom_setup.png" width="1024" height="848" loading="lazy"
+               alt="Cartridge Setup with separate readiness indicators and explicit extraction controls">
+          <figcaption>Cartridge Setup reports readiness for each edition separately.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section section-alt">
+    <div class="wrap">
+      <p class="section-label">Setup</p>
+      <h2>Three steps from cartridge to pyramid</h2>
+      <ol class="steps">
+        <li>
+          <h3>Have a supported cartridge</h3>
+          <p>Any accepted MSX1 or MSX2 revision, plus optionally the Contest cartridge. The ROM guide lists every accepted SHA-1; you do not need all of them.</p>
+        </li>
+        <li>
+          <h3>Extract locally</h3>
+          <p>Open Cartridge Setup, choose <strong>BROWSE</strong>, then <strong>EXTRACT SELECTED</strong>. Every attempt writes an offline HTML report with previews, inventory checks and limitations.</p>
+        </li>
+        <li>
+          <h3>Play</h3>
+          <p>Choose <strong>PLAY</strong>. <strong>F11</strong> cycles installed graphics, <strong>ESC</strong> opens the system menu and <strong>F12</strong> returns to setup.</p>
+        </li>
+      </ol>
+      <div class="note">
+        <p><strong>Requirements:</strong> Windows x64, Linux x64, macOS Intel or Apple Silicon. Building from source needs the .NET 10 SDK. A supported cartridge image is 128 KiB and is not distributed with the project.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="wrap wrap-narrow">
+      <p class="section-label">FAQ</p>
+      <h2>Common questions</h2>
+
+      <details>
+        <summary>Is this an official Konami release?</summary>
+        <p>No. It is an independent reconstruction and preservation project. <em>King's Valley II: The Seal of El Giza</em> and its original content belong to Konami.</p>
+      </details>
+      <details>
+        <summary>Do I need to own the cartridge?</summary>
+        <p>Yes. The project ships no ROM and no extracted assets. You supply a supported cartridge image, and extraction runs locally on your machine.</p>
+      </details>
+      <details>
+        <summary>Is "King's Valley 2" the same game as "King's Valley II"?</summary>
+        <p>Yes. Both spellings refer to the 1988 Konami MSX sequel, <em>The Seal of El Giza</em>. This project targets the MSX1 and MSX2 cartridge releases and the Edit Contest cartridge.</p>
+      </details>
+      <details>
+        <summary>Which platforms are supported?</summary>
+        <p>Release packages are published for Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Windows runtime behaviour has had the most hands-on validation; the other packages are built by CI.</p>
+      </details>
+      <details>
+        <summary>Do I need openMSX or an MSX BIOS?</summary>
+        <p>No. Extraction is implemented in C# inside the application, so neither an emulator nor a BIOS image is required.</p>
+      </details>
+      <details>
+        <summary>What is the Edit Contest edition?</summary>
+        <p>A separate cartridge with 20 custom-stage contest entries, grouped by four publication awards with five authors each. It has its own graphics, audio, records and save slots, and never borrows the original campaign's assets.</p>
+      </details>
+      <details>
+        <summary>Can I build and share my own stages?</summary>
+        <p>Yes. The level editor exports portable <code>.kv2level</code> documents. They contain level data only, and recipients need the matching cartridge extraction to play them.</p>
+      </details>
+      <details>
+        <summary>Is the source code open source?</summary>
+        <p>The original source code is MIT licensed. Konami content is not included, and the bundled FRS enhancement patches keep their own non-commercial terms. See the license and notices in the repository.</p>
+      </details>
+      <details>
+        <summary>Where do I report a bug or follow development?</summary>
+        <p>Use the <a href="https://github.com/wagenheimer/KingsValley2/issues">issue tracker</a>. Releases and full release notes are on the <a href="https://github.com/wagenheimer/KingsValley2/releases">releases page</a>.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-title">King's Valley II — The Seal of El Giza</p>
+      <p class="footer-note">
+        An independent reconstruction, not an official Konami release. No cartridge ROM or extracted
+        game assets are distributed. Konami content remains the property of Konami; the FRS enhancement
+        patches keep their own license.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="footer-links">
+        <li><a href="https://github.com/wagenheimer/KingsValley2">Source</a></li>
+        <li><a href="https://github.com/wagenheimer/KingsValley2/releases">Releases</a></li>
+        <li><a href="https://github.com/wagenheimer/KingsValley2/blob/main/docs/en/README.md">Documentation</a></li>
+        <li><a href="https://wagenheimer.com/blog/kings-valley-ii-remake-dream-level-editor">Development story</a></li>
+        <li><a href="https://github.com/wagenheimer/KingsValley2/blob/main/LICENSE">License</a></li>
+        <li><a href="https://github.com/wagenheimer/KingsValley2/blob/main/NOTICE.md">Notices</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

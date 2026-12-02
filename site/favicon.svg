@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="King's Valley II">
+  <rect width="32" height="32" rx="7" fill="#0b0907"/>
+  <path d="M16 5.5 28.5 26.5H3.5Z" fill="#e2a93f"/>
+  <path d="M16 5.5 22.4 26.5H9.6Z" fill="#f4cd7c" opacity=".5"/>
+</svg>

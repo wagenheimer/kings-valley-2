@@ -1,0 +1,57 @@
+name: Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'site/**'
+      - 'docs/en/media/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # The landing page reuses the screenshots already published in the docs,
+      # so there is a single copy of every image in the repository.
+      - name: Assemble site
+        run: |
+          mkdir -p _site/assets
+          cp -r site/. _site/
+          cp docs/en/media/msx_comparison.png _site/assets/
+          cp docs/en/media/showcase_action.gif _site/assets/
+          cp docs/en/media/showcase_msx.gif _site/assets/
+          cp docs/en/media/showcase_editor.gif _site/assets/
+          cp docs/en/media/contest_title.png _site/assets/
+          cp docs/en/media/rom_setup.png _site/assets/
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

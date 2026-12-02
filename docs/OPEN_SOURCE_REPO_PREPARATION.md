@@ -1,6 +1,6 @@
 # Public repository preparation
 
-Updated 2026-11-24. This replaces the old mixed-cache and bundled-cartridge-art proposal.
+Updated 2026-12-02. This replaces the old mixed-cache and bundled-cartridge-art proposal.
 
 The public distribution should contain original source code, documentation, extraction tools and synthetic test fixtures. Users provide their own supported cartridge locally. Do not include ROMs, extracted art/audio, VRAM or RAM dumps, generated galleries containing cartridge content, or private emulator work directories. This packaging policy is not a legal determination about any particular distribution.
 
@@ -9,6 +9,10 @@ The public distribution should contain original source code, documentation, extr
 Use the per-cartridge pipeline documented in [EXTRACTION_HANDOFF.md](EXTRACTION_HANDOFF.md). The canonical root is `<MSXMusic>/kings-valley-2/<msx1|msx2>/`; graphics publication requires a matching complete manifest. Neither legacy AppData caches nor the old mixed KingsValley2 folder are adopted. A file's existence and a generated fallback atlas do not establish playability.
 
 Both supported cartridges have their own audio packages. Both validated cartridges have a complete implemented required graphics inventory; fidelity limitations are tracked in [GRAPHICS_EXTRACTION_AUDIT.md](GRAPHICS_EXTRACTION_AUDIT.md). Do not ship MSX2-derived artwork to repair an MSX1 extraction.
+
+## License and notices
+
+The original source code, documentation and tooling are MIT licensed. [NOTICE.md](../NOTICE.md) records the scope: Konami's game content is not distributed or licensed by this repository, and the bundled FRS enhancement patches retain their own non-commercial terms. The complete FRS license remains inside the unmodified archive under `third_party/FRS/`.
 
 ## Review before publication
 
