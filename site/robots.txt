@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wagenheimer.github.io/KingsValley2/sitemap.xml
+Sitemap: https://wagenheimer.github.io/kings-valley-2/sitemap.xml

@@ -2,7 +2,7 @@
 
 A C# reconstruction of Konami's 1988 MSX puzzle platformer **King's Valley II: The Seal of El Giza**, also written *King's Valley 2*, supporting **MSX1**, **MSX2** and the **Edit Contest** edition. Built with .NET 10, MonoGame, Nez and Gum.
 
-[![CI](https://github.com/wagenheimer/KingsValley2/actions/workflows/ci.yml/badge.svg)](https://github.com/wagenheimer/KingsValley2/actions/workflows/ci.yml)
+[![CI](https://github.com/wagenheimer/kings-valley-2/actions/workflows/ci.yml/badge.svg)](https://github.com/wagenheimer/kings-valley-2/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 Explore connected pyramid rooms, collect every soulstone and reach the exit. Tools, thrown weapons, mummies, rotating doors and collapsing terrain turn each stage into a puzzle. The project reconstructs behavior from cartridge routines and extracts graphics, stages and audio from a supported ROM supplied by the player.
@@ -15,7 +15,7 @@ Read the release story: [King's Valley 2: The Remake I Always Wanted to Build](h
 
 **No cartridge ROM is included.** Extraction runs inside the application in C#; it does not require openMSX or an installed MSX BIOS. The bundled FRS patch has a separate non-commercial license.
 
-[Website](https://wagenheimer.github.io/KingsValley2/) · [Get started](#get-started) · [Edit Contest](#edit-contest-edition) · [Accepted ROMs](#exact-supported-cartridges) · [Build](#build-from-source) · [Documentation](#documentation) · [FAQ](#frequently-asked-questions)
+[Website](https://wagenheimer.github.io/kings-valley-2/) · [Get started](#get-started) · [Edit Contest](#edit-contest-edition) · [Accepted ROMs](#exact-supported-cartridges) · [Build](#build-from-source) · [Documentation](#documentation) · [FAQ](#frequently-asked-questions)
 
 ## What you can play
 
@@ -82,7 +82,7 @@ Cartridge Setup manages extraction and readiness for each edition. Every extract
 
 ## Get started
 
-Download a package from [Releases](https://github.com/wagenheimer/KingsValley2/releases), or [build from source](#build-from-source). Release packages target Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Check the release's commit: an older tagged package may not contain the latest changes on `main`.
+Download a package from [Releases](https://github.com/wagenheimer/kings-valley-2/releases), or [build from source](#build-from-source). Release packages target Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Check the release's commit: an older tagged package may not contain the latest changes on `main`.
 
 1. Open **Cartridge Setup**, available on first use and through **F12** or **ROM SETUP** in the system menu.
 2. Choose **BROWSE** and select your supported `.rom`, `.bin` or `.zip`. Alternatively, place the ROM beside the executable, in its `roms/` subfolder, or in the folder opened by **FOLDER**, then choose **SCAN**.
@@ -260,7 +260,7 @@ The [level editor](docs/en/LEVEL_EDITOR.md) provides a desktop workspace with na
 Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git, then:
 
 ```bash
-git clone --recursive https://github.com/wagenheimer/KingsValley2.git
+git clone --recursive https://github.com/wagenheimer/kings-valley-2.git
 cd KingsValley2
 dotnet tool restore
 dotnet build KingsValley.slnx

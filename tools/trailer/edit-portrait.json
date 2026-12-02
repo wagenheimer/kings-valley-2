@@ -10,7 +10,7 @@
     {"clip":"editor_test","start":0,"duration":4,"section":"Level editor","title":"Build. Test. Play.","subtitle":"Play your own edited stages."},
     {"clip":"editor_overview","start":0,"duration":4,"section":"Level editor","title":"Create your own adventure","subtitle":"Connected rooms. Portable .kv2level files."},
     {"clip":"theme6","start":0,"duration":4,"section":"The challenge awaits","title":"Rediscover the classic","subtitle":"Keyboard and gamepad support."},
-    {"clip":"title","start":0,"duration":7,"section":"King's Valley II","title":"Explore the remake","subtitle":"github.com/wagenheimer/KingsValley2\nOriginal game © Konami. Supported user-supplied ROM required."}
+    {"clip":"title","start":0,"duration":7,"section":"King's Valley II","title":"Explore the remake","subtitle":"github.com/wagenheimer/kings-valley-2\nOriginal game © Konami. Supported user-supplied ROM required."}
   ],
   "music": [
     {"id":"stage_c","at":0,"duration":38},
