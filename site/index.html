@@ -345,5 +345,20 @@
   </div>
 </footer>
 
+<!-- Analytics: GoatCounter, cookie-free and privacy friendly, so no consent banner is needed.
+     Create the site at https://www.goatcounter.com/ and replace SITE_CODE with the subdomain
+     it gives you (for example "wagenheimer"). Until then this loader stays inert. -->
+<script>
+(function () {
+  var code = "SITE_CODE";
+  if (code === "SITE_CODE") return;
+  var script = document.createElement("script");
+  script.async = true;
+  script.src = "https://gc.zgo.at/count.js";
+  script.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
+  document.head.appendChild(script);
+})();
+</script>
+
 </body>
 </html>
