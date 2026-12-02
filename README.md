@@ -76,7 +76,7 @@ The **ESC system menu** provides three save-state slots with viewport thumbnails
   <img src="docs/en/media/showcase_saves.png" width="512" alt="Save-state slots with captured gameplay thumbnails">
 </p>
 
-Beyond the stages, explore cartridge music and effects in **Sound Test** or play the original **5 × 5 sliding puzzle** through the campaign's ending flow. Debug builds also provide direct **F2/F3** shortcuts. Keyboard and gamepad controls are supported, with mouse selection in the desktop menus and editor. [Controls and tools](#controls-and-tools) lists the shortcuts.
+Beyond the stages, explore cartridge music and effects in **Sound Test** or play the original **5 × 5 sliding puzzle** through the campaign's ending flow. Debug builds also provide direct **F2/F3** shortcuts. Keyboard and gamepad controls are supported, and a mouse or touch pointer can play the game directly. [Controls and tools](#controls-and-tools) lists the shortcuts.
 
 Cartridge Setup manages extraction and readiness for each edition. Every extraction attempt produces an offline English HTML report with previews, source identities, inventory checks and limitations. The game extracts from your supplied ROM inside the application; [setup](#get-started) and [reports](#graphics-audio-and-extraction-reports) explain the workflow.
 
@@ -219,6 +219,23 @@ Graphics generations are immutable and tied to an exact cartridge hash. A partia
 | System menu | ESC | START |
 | ROM Guide in setup | H, or click footer | START |
 
+### Play with mouse or touch (work in progress)
+
+The desktop build also accepts a pointer as a complete control scheme, and the same code path is ready for touch screens. Click or tap a spot in the room and Vick walks there on his own: the route planner understands ladders, drops, jumps, rotating doors and the screen edges, so a single tap can take him across the room.
+
+The pointer is context-aware:
+
+- Click or tap the floor, a platform or a ladder to walk, climb or drop to that point.
+- Click an enemy while holding a knife or boomerang: Vick turns and throws.
+- Click a breakable wall or floor while holding a shovel, pickaxe, hammer or drill: he walks to the nearest reachable face and uses the tool on arrival.
+- Click Vick while carrying an item to use it.
+- Right-click, or a two-finger tap, performs the contextual action.
+- Any keyboard or gamepad input cancels the automatic route immediately.
+
+This is still **work in progress**. The pathfinder is adapted to the original movement rules and already works in the campaign and in the Contest challenges, but some edge cases still need manual correction. It is also the foundation for **Android and iOS builds**: with tap-to-move, the game no longer needs a virtual D-pad to be playable on a phone or tablet.
+
+**Gamepad support is complete**: D-pad or left stick to move, face buttons for the contextual action and START for the system menu.
+
 The contextual action follows the player's state and held tool. In the **ESC system menu**, use arrows to select/change values and ENTER to confirm. Options include music, effects, audio mix, compatible graphics, window mode, available title language, save/load slots, ROM setup and reset. Native MSX1 object backdrops are the default; there is no OBJECTS BG toggle.
 
 | Shortcut | Tool |
@@ -322,6 +339,10 @@ Yes. Both spellings refer to Konami's 1988 MSX sequel, *The Seal of El Giza*. Th
 ### Which platforms are supported?
 
 Release packages target Windows x64, Linux x64, macOS Intel and macOS Apple Silicon. Windows has had the most hands-on validation; the other packages are built by CI.
+
+### Can I play with a mouse or on a touch screen?
+
+Yes, as a work-in-progress control scheme. Click or tap where Vick should go, and the pathfinder walks, climbs, jumps and drops him there. Clicking enemies and breakable terrain makes him use the held weapon or tool. The same design is the foundation for future Android and iOS builds; gamepad support is already complete.
 
 ### Do I need openMSX or an MSX BIOS?
 
