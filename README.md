@@ -356,6 +356,12 @@ Yes. The level editor exports portable `.kv2level` documents. They contain level
 
 The original source code, documentation and tooling are MIT licensed. Konami content is not included, and the bundled FRS enhancement patches keep their own non-commercial terms. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
+## Related projects
+
+- [King's Valley I reconstruction](https://github.com/wagenheimer/kings-valley-1) — the 1985 original, rebuilt from the cartridge.
+- [MSXScope](https://github.com/wagenheimer/MsxAudio) — the MSX music player and soundtrack extractor used by this game.
+- [All MSX projects](https://wagenheimer.github.io/) — the hub with the three project sites.
+
 ## Credits and distribution
 
 The original source code, documentation and tooling in this repository are released under the [MIT license](LICENSE). Konami content is not included in that grant; see [NOTICE.md](NOTICE.md) for the full scope, including the FRS patch terms.
