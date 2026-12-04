@@ -7,7 +7,7 @@
 
 Sibling documents: [GAME_DESIGN.md](GAME_DESIGN.md) (the game), [ROM_EXTRACTION.md](ROM_EXTRACTION.md)
 (formats and routine tables), [`tools/kv2-extract/README.md`](../tools/kv2-extract/README.md)
-(scripts), [`tools/kv2-extract/work/README.md`](../tools/kv2-extract/work/README.md) (raw material).
+(scripts) and `tools/kv2-extract/work/` (local raw material, kept out of the repository because it holds cartridge data).
 
 ---
 

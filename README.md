@@ -1,5 +1,7 @@
 # King's Valley II — The Seal of El Giza
 
+🇧🇷 [Leia em português](README.pt-BR.md)
+
 A C# reconstruction of Konami's 1988 MSX puzzle platformer **King's Valley II: The Seal of El Giza**, also written *King's Valley 2*, supporting **MSX1**, **MSX2** and the **Edit Contest** edition. Built with .NET 10, MonoGame, Nez and Gum.
 
 [![CI](https://github.com/wagenheimer/kings-valley-2/actions/workflows/ci.yml/badge.svg)](https://github.com/wagenheimer/kings-valley-2/actions/workflows/ci.yml)
