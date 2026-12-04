@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Wagenheimer.MsxGraphics\Wagenheimer.MsxGraphics.csproj" />
+    <ProjectReference Include="..\..\lib\MsxGraphics\src\Wagenheimer.MsxGraphics\Wagenheimer.MsxGraphics.csproj" />
   </ItemGroup>
 
 </Project>

@@ -15,6 +15,12 @@
     <ProjectReference Include="..\..\lib\Nez\Nez.Portable\Nez.MG38.csproj" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <!-- Folder holding external MsxAudio and MonoGameHelper checkouts; defaults to this repository's parent. -->
+    <MsxDependenciesRoot Condition="'$(MsxDependenciesRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\</MsxDependenciesRoot>
+    <_MsxDependenciesDir>$([MSBuild]::EnsureTrailingSlash('$(MsxDependenciesRoot)'))</_MsxDependenciesDir>
+  </PropertyGroup>
+
   <Choose>
     <When Condition="'$(UseExternalMsxDependencies)' != 'true' And Exists('..\..\lib\MsxAudio\src\Wagenheimer.MsxAudio.MonoGame\Wagenheimer.MsxAudio.MonoGame.csproj')">
       <ItemGroup>
@@ -22,16 +28,10 @@
         <ProjectReference Include="..\..\lib\MonoGameHelper\src\Wagenheimer.MonoGameHelper\Wagenheimer.MonoGameHelper.csproj" />
       </ItemGroup>
     </When>
-    <When Condition="Exists('K:\Games\Open Source\MsxAudio\src\Wagenheimer.MsxAudio.MonoGame\Wagenheimer.MsxAudio.MonoGame.csproj')">
-      <ItemGroup>
-        <ProjectReference Include="K:\Games\Open Source\MsxAudio\src\Wagenheimer.MsxAudio.MonoGame\Wagenheimer.MsxAudio.MonoGame.csproj" />
-        <ProjectReference Include="K:\Games\Open Source\MonoGameHelper\src\Wagenheimer.MonoGameHelper\Wagenheimer.MonoGameHelper.csproj" />
-      </ItemGroup>
-    </When>
     <Otherwise>
       <ItemGroup>
-        <ProjectReference Include="..\..\..\MsxAudio\src\Wagenheimer.MsxAudio.MonoGame\Wagenheimer.MsxAudio.MonoGame.csproj" />
-        <ProjectReference Include="..\..\..\MonoGameHelper\src\Wagenheimer.MonoGameHelper\Wagenheimer.MonoGameHelper.csproj" />
+        <ProjectReference Include="$(_MsxDependenciesDir)MsxAudio\src\Wagenheimer.MsxAudio.MonoGame\Wagenheimer.MsxAudio.MonoGame.csproj" />
+        <ProjectReference Include="$(_MsxDependenciesDir)MonoGameHelper\src\Wagenheimer.MonoGameHelper\Wagenheimer.MonoGameHelper.csproj" />
       </ItemGroup>
     </Otherwise>
   </Choose>

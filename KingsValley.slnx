@@ -5,7 +5,7 @@
     <Project Path="lib/Nez/Nez.Portable/Nez.MG38.csproj" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Wagenheimer.MsxGraphics/Wagenheimer.MsxGraphics.csproj" />
+    <Project Path="lib/MsxGraphics/src/Wagenheimer.MsxGraphics/Wagenheimer.MsxGraphics.csproj" />
     <Project Path="src/KingsValley.Core/KingsValley.Core.csproj" />
     <Project Path="src/KingsValley.Engine/KingsValley.Engine.csproj" />
     <Project Path="src/KingsValley.Desktop/KingsValley.Desktop.csproj" />

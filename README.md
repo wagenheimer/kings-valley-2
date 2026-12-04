@@ -187,7 +187,7 @@ Fixed screens and room backgrounds are assembled **at runtime from native binary
 
 Audio extraction executes a fresh cartridge sound-driver instance per command and records **PSG/SCC register events**. This avoids recording music and effects mixed together during gameplay. The validated Contest capture contains **11 songs and 48 effects**; six additional commands are intentionally silent and reported as such.
 
-The reusable [MSXAudio / MSXScope](https://github.com/wagenheimer/MsxAudio) tools discover packages in the shared collection and can play and inspect them, including individual PSG/SCC channels and wavetable activity.
+The reusable [MsxAudio / MSXScope](https://github.com/wagenheimer/MsxAudio) tools discover packages in the shared collection and can play and inspect them, including individual PSG/SCC channels and wavetable activity.
 
 ### Where extracted files go
 
@@ -267,7 +267,7 @@ dotnet build KingsValley.slnx
 dotnet run --project src/KingsValley.Desktop
 ```
 
-For an existing checkout, run `git submodule update --init --recursive`. Dependency commits are pinned. `-p:UseExternalMsxDependencies=true` opts into external development checkouts; ordinary builds use the submodules.
+For an existing checkout, run `git submodule update --init --recursive`. Dependency commits are pinned. `-p:UseExternalMsxDependencies=true` opts into external development checkouts of MsxAudio and MonoGameHelper, looked up as siblings of this repository; add `-p:MsxDependenciesRoot=<folder>` when they live elsewhere. Ordinary builds use the submodules.
 
 Run core tests with:
 
@@ -314,7 +314,7 @@ Environment values persist in the current shell. Clear diagnostic overrides when
 src/KingsValley.Core/        Game rules, stages, saves and native-data assembly
 src/KingsValley.Engine/      Extraction recipes, rendering, scenes and UI
 src/KingsValley.Desktop/     Desktop launcher and content configuration
-src/Wagenheimer.MsxGraphics/ Reusable graphics formats and HTML reporting
+lib/MsxGraphics/            Reusable graphics formats and HTML reporting (MsxGraphics)
 lib/MsxAudio/               Reusable audio extraction, playback and MSXScope
 lib/MonoGameHelper/         Window/layout helpers
 lib/Nez/                    Scene framework
@@ -360,6 +360,7 @@ The original source code, documentation and tooling are MIT licensed. Konami con
 
 - [King's Valley I reconstruction](https://github.com/wagenheimer/kings-valley-1) — the 1985 original, rebuilt from the cartridge.
 - [MSXScope](https://github.com/wagenheimer/MsxAudio) — the MSX music player and soundtrack extractor used by this game.
+- [MsxGraphics](https://github.com/wagenheimer/MsxGraphics) — the MSX video decoders and extraction report used by both King's Valley games.
 - [All MSX projects](https://msx.wagenheimer.com/) — the hub with the three project sites.
 
 ## Credits and distribution
@@ -372,4 +373,4 @@ The **FRS enhancement patches v1.1**, copyright 2011 FRS, retain their own licen
 
 Translation contributors credited in the original package: **Jazzin, BiFi, Vampier, pegase, Metalion and iamweasel2**. Logo contributors: **SLotman and pegase**. The complete, controlling license and credits remain in `README.TXT` inside the [unmodified bundled ZIP](third_party/FRS/KingsValley_II_EnhancementPatches.zip).
 
-Thanks to the **openMSX** project for its implementation references, debugger and software database used in research. The shipped extractor runs independently; it does not invoke openMSX. MonoGame, Nez, Gum, MSXAudio and other dependencies retain their respective licenses.
+Thanks to the **openMSX** project for its implementation references, debugger and software database used in research. The shipped extractor runs independently; it does not invoke openMSX. MonoGame, Nez, Gum, MsxAudio, MsxGraphics and other dependencies retain their respective licenses.

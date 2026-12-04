@@ -7,3 +7,6 @@
 [submodule "lib/Nez"]
 	path = lib/Nez
 	url = https://github.com/prime31/Nez.git
+[submodule "lib/MsxGraphics"]
+	path = lib/MsxGraphics
+	url = https://github.com/wagenheimer/MsxGraphics.git
