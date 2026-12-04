@@ -261,7 +261,7 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
 
 ```bash
 git clone --recursive https://github.com/wagenheimer/kings-valley-2.git
-cd KingsValley2
+cd kings-valley-2
 dotnet tool restore
 dotnet build KingsValley.slnx
 dotnet run --project src/KingsValley.Desktop
