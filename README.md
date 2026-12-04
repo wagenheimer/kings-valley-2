@@ -7,7 +7,7 @@ A C# reconstruction of Konami's 1988 MSX puzzle platformer **King's Valley II: T
 
 Explore connected pyramid rooms, collect every soulstone and reach the exit. Tools, thrown weapons, mummies, rotating doors and collapsing terrain turn each stage into a puzzle. The project reconstructs behavior from cartridge routines and extracts graphics, stages and audio from a supported ROM supplied by the player.
 
-Read the release story: [King's Valley 2: The Remake I Always Wanted to Build](https://wagenheimer.com/blog/kings-valley-ii-remake-dream-level-editor).
+**Why I built it:** this is the game I played the most as a kid, and its editor is where I built my first pyramids. The story is in [King's Valley 2: The Game That Taught Me Level Design](https://wagenheimer.com/blog/kings-valley-ii-remake-dream-level-editor), and all my MSX projects live at [msx.wagenheimer.com](https://msx.wagenheimer.com/).
 
 <p align="center">
   <img src="docs/en/media/msx_comparison.png" width="100%" alt="The original campaign rendered with MSX2 and MSX1 graphics">
