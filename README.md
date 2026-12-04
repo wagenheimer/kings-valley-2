@@ -15,7 +15,7 @@ Read the release story: [King's Valley 2: The Remake I Always Wanted to Build](h
 
 **No cartridge ROM is included.** Extraction runs inside the application in C#; it does not require openMSX or an installed MSX BIOS. The bundled FRS patch has a separate non-commercial license.
 
-[Website](https://wagenheimer.github.io/kings-valley-2/) · [Get started](#get-started) · [Edit Contest](#edit-contest-edition) · [Accepted ROMs](#exact-supported-cartridges) · [Build](#build-from-source) · [Documentation](#documentation) · [FAQ](#frequently-asked-questions)
+[Website](https://msx.wagenheimer.com/kings-valley-2/) · [Get started](#get-started) · [Edit Contest](#edit-contest-edition) · [Accepted ROMs](#exact-supported-cartridges) · [Build](#build-from-source) · [Documentation](#documentation) · [FAQ](#frequently-asked-questions)
 
 ## What you can play
 
@@ -360,7 +360,7 @@ The original source code, documentation and tooling are MIT licensed. Konami con
 
 - [King's Valley I reconstruction](https://github.com/wagenheimer/kings-valley-1) — the 1985 original, rebuilt from the cartridge.
 - [MSXScope](https://github.com/wagenheimer/MsxAudio) — the MSX music player and soundtrack extractor used by this game.
-- [All MSX projects](https://wagenheimer.github.io/) — the hub with the three project sites.
+- [All MSX projects](https://msx.wagenheimer.com/) — the hub with the three project sites.
 
 ## Credits and distribution
 
