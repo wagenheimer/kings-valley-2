@@ -1,81 +1,31 @@
-# King's Valley II v1.2.0: the Level Editor release
+# King's Valley II v1.2.1: setup fixes
 
-> This release is a full pass on the level editor. Stages are now browsed with the cartridge's own artwork. Objects already placed can be dragged around. A stage map follows every edit, and a level check takes you straight to each problem before you play it.
+> A fix release for the cartridge setup screen. On some PCs, **FOLDER**, **BROWSE** and **SCAN** froze the game and closed it, and the window opened taller than a notebook screen.
 
-| | Highlights |
+| | Fixes |
 | :---: | :--- |
-| 🖼️ | **Stage browser with real artwork**: Grid, Cards and Large views of every cartridge stage, drawn with that cartridge's rooms and objects |
-| 🗺️ | **Stage map**: a live minimap of the whole level under the Inspector; click a room to jump to it |
-| ✋ | **Drag to move**: move Vick, the exit door, stones, items, enemies and mechanisms with the mouse |
-| ✅ | **Check (F7)**: finds problems and jumps to each one; Test refuses a level that cannot be finished |
-| 🧱 | **Room management**: delete rooms with Undo, and step through rooms with PageUp/PageDown |
+| 📁 | **FOLDER** opens the ROMs folder in a separate Explorer / Finder / file manager process, so the game is no longer affected by the PC's shell extensions |
+| 🗂️ | **BROWSE** shows the file dialog in front of the game without freezing it, and lists `.bin` cartridges too |
+| 🛟 | A setup action that fails now shows a message instead of closing the game |
+| 💻 | The window starts at most **80% of the screen** (512×424 on a 1366×768 notebook, 1024×848 on large screens) |
+| 🔤 | The **CARTRIDGE SETUP** title no longer shows as black boxes when an earlier extraction is incomplete |
 
 ---
 
-## 🖼️ From Game, now with the cartridge's own art
+## 🧾 Better crash reports
 
-- Every stage of an installed campaign (**MSX1 / Original**, **MSX2 / Original**, **MSX2 / Contest**) is shown with all of its rooms at their room-map positions. The pictures are drawn at runtime from the extracted cartridge: room art, soul stones, sarcophagi, enemies, items and Vick.
-- Three views:
-  - **Grid**: all stages at a glance.
-  - **Cards**: twelve per page, each with its pyramid and how many rooms, soul stones and enemies it has.
-  - **Large**: two per page, so stages with several stacked rooms stay readable.
-- Change page with the arrows, the mouse wheel or PageUp/PageDown. Switching views keeps the same stages in sight.
-- Drawing is spread across frames (12 ms per frame) and cached per size. A schematic map stands in only until the artwork is ready.
-
-## 🗺️ Stage map
-
-- Below the room map, the **Stage map** shows every room of the level being edited, with its artwork and objects.
-- It redraws only the rooms that changed, outlines the active room, and switches rooms on click.
-
-## ✋ Editing that feels direct
-
-- **Drag objects** with Select to move them by whole cells. Vick, the exit door, soul stones, items, enemies and mechanisms all move this way and stay inside their room. A solid mechanism carries its wall cells along, and Undo puts everything back.
-- **Erasing is exact**: the Eraser (and the right mouse button) removes any object whose sprite covers the cell, not only the one anchored there. Erasing a rotating door or another solid mechanism also clears its wall cells.
-- **Enemies look like they do in the game**. A hopping guard is drawn as the crouched statue it first appears as after its spawn cloud (ROM routine B2FE). Mummy sarcophagi get a small **M** or **G** badge instead of a letter printed over the art.
-
-## ✅ Check before you play
-
-- **Check** (or **F7**) runs the level validator and steps through each problem, outlining it in the room and in the full-stage view. It reports:
-  - no soul stones, or too many;
-  - Vick inside terrain;
-  - buried stones and items;
-  - duplicates;
-  - disconnected rooms.
-- **Test** (F5 / P) stops with a dialog when a level cannot be completed. From there you can choose **Show problem** or **Test anyway**.
-- All 140 cartridge stages (MSX1, MSX2 and Contest) pass the validator with no issues.
-
-## 🧱 Rooms and navigation
-
-- **Delete room** in the Inspector removes the current room, renumbers the rest, and can be undone.
-- **PageUp / PageDown** step through rooms. Room-map numbers are centred in their cells.
-- The Inspector shows a rooms · stones · foes summary.
-- **Keys** (or **F1**) opens a shortcut reference.
+- `kingsvalley2.log` is written next to the game. If that folder is read-only, it goes to `%LOCALAPPDATA%\KingsValley\kingsvalley2.log` instead.
+- The log records the system version, each setup button pressed and errors on background threads.
+- The log is replaced each time the game starts: copy it right after a problem, before opening the game again.
 
 ## 🛠️ Under the hood
 
-- **`StageDocument`** (in `KingsValley.Core`) now holds the level being edited and every edit operation: paint, fill, erase, place, move, paste, add and remove rooms. It has no UI dependency and is covered by its own tests. The editor scene only turns input into document calls.
-- **`StageJsonWriter`** saves levels in the extractor schema without reading a cartridge stage as a template, so user levels no longer inherit extractor-only fields. All 140 cartridge stages round-trip through it unchanged.
-- Local slots are validated and written atomically.
-- About 1,900 lines of an unreachable legacy keyboard editor were removed, along with their environment variables.
-- `Wagenheimer.MsxGraphics` is now a shared submodule (`lib/MsxGraphics`, pinned at v1.0.0), also used by King's Valley I. The build no longer hardcodes a local drive for sibling dependencies.
-
-## 📚 Documentation and community
-
-- 🇧🇷 New **Portuguese README** (`README.pt-BR.md`).
-- New bilingual **CONTRIBUTING.md**.
-- Bug and ROM issue forms that ask for hashes, never ROMs.
-- The [level editor guide](docs/en/LEVEL_EDITOR.md) covers Check, room deletion, dragging, the Stage map, the stage browser views, how enemies are shown and the code layout.
-- The project site footer links the sibling MSX projects.
+- New `ShellLauncher` (folders and documents out of process) and `WindowSizing` (starting window size), both covered by unit tests.
+- The ROM file dialog runs on its own STA thread, owned by the game window.
+- The test suite no longer touches the developer's real extraction folder: the level editing tests now share the extraction tests' collection.
 
 ## ✔️ Validation
 
-- `dotnet build KingsValley.slnx`: **0 warnings, 0 errors**.
-- Core suite: **327 passed**, 8 optional tests skipped, no failures.
-- Editor probes exercised the following on real cartridge stages:
-  - Delete room, Undo, the Test guard, Check and object dragging;
-  - full-stage editing and returning from Test;
-  - the stage browser views at 1600 × 1000 on MSX1 and MSX2.
+- `dotnet build KingsValley.slnx` and `dotnet test`: 336 passed, 11 skipped (local ROM tests), 0 failed.
 
----
-
-No cartridge ROM or extracted game asset package is distributed. Supply a supported ROM. The bundled FRS enhancement patches retain their author's separate non-commercial license; see `third_party/FRS/README.md`.
+A supported, user-supplied cartridge ROM is required. King's Valley II is © Konami; this is a non-commercial fan project.
