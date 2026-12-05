@@ -133,7 +133,11 @@ public partial class EditorScene
                     if (Pressed(Keys.V)) { Change(Paste); return; }
                 }
                 if (Pressed(Keys.Escape)) { Guard(()=>{DeleteRecovery();GameNavigation.GoTo(GameSceneId.MainMenu);}); return; }
-                if (Pressed(Keys.F5) || Pressed(Keys.P)) { Test(); return; }
+                if (Pressed(Keys.F5) || Pressed(Keys.P)) { TestWithCheck(); return; }
+                if (Pressed(Keys.F1)) { FinishStroke(); _modal = "help"; _rebuild = true; return; }
+                if (Pressed(Keys.F7)) { NextIssue(); return; }
+                if (Pressed(Keys.PageDown)) { StepRoom(1); return; }
+                if (Pressed(Keys.PageUp)) { StepRoom(-1); return; }
                 if (Pressed(Keys.B)) { _editor._isEraser=false;_mode=1;_rebuild=true; }
                 if (Pressed(Keys.F)) { _mode=2;_rebuild=true; }
                 if (Pressed(Keys.V)) { _mode=0;_rebuild=true; }
@@ -170,7 +174,7 @@ public partial class EditorScene
                 if (_stroke == null) return;
                 string after = _editor.BuildJson(); _state.History.Record(_stroke, after);
                 _dirty=_state.SavedJson!=after;
-                if (_stroke != after) _rebuild=true;
+                if (_stroke != after) { _rebuild=true; ForgetIssue(); }
                 _stroke=null;_painted.Clear();_worldStrokeLast=null;
             }
             private void ApplyStrokeCell(Point cell,bool erase)

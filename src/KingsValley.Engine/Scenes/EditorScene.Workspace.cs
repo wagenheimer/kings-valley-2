@@ -112,8 +112,6 @@ public partial class EditorScene
                 if (Nez.Core.GraphicsDevice.PresentationParameters.BackBufferWidth < 800 || Nez.Core.GraphicsDevice.PresentationParameters.BackBufferHeight < 720)
                     Nez.Screen.SetSize(1024, 768);
                 if (state == null && File.Exists(RecoveryPath)) _modal = "recovery";
-                string? diagnostic = Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_DIALOG");
-                if (diagnostic is "templates" or "slots" or "properties") _modal = diagnostic;
                 string? source = Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_TEMPLATE_VARIANT") ?? RomContent.Variant;
                 if (source != null)
                 {
@@ -123,6 +121,8 @@ public partial class EditorScene
                         LoadTemplate(sources[_templateSource], number);
                 }
                 if(state!=null)ValidateWorldProbeReturn();
+                string? diagnostic = Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_DIALOG");
+                if (diagnostic is "templates" or "slots" or "properties" or "help") _modal = diagnostic;
             }
             private bool _dirty;
             private bool Dirty => _dirty;
@@ -200,6 +200,7 @@ public partial class EditorScene
                 }
                 if (_rebuild) Rebuild();
                 Try(RunWorldEditProbe);
+                Try(RunReviewProbe);
                 RenderPreview();
             }
 
@@ -216,7 +217,7 @@ public partial class EditorScene
             private void Change(Action action)
             {
                 string before = _editor.BuildJson(); action(); string after = _editor.BuildJson();
-                _state.History.Record(before, after); InvalidateWorld(); _rebuild = true;
+                _state.History.Record(before, after); if (before != after) ForgetIssue(); InvalidateWorld(); _rebuild = true;
             }
             private void RenderPreview()
             {
@@ -254,6 +255,7 @@ public partial class EditorScene
             {
                 if (_overview) return;
                 if (_selection is { } selection) Outline(batcher, new Rectangle(selection.X * 8, selection.Y * 8, selection.Width * 8, selection.Height * 8), Gold);
+                DrawIssueMarker(batcher);
                 if (_hoverCell is { } cell && _modal == null) Outline(batcher, new Rectangle(cell.X * 8, cell.Y * 8, 8, 8), Color.White);
             }
             public void RememberForTest()
@@ -292,9 +294,11 @@ public partial class EditorScene
                 Box(new(541,42,1,26),Border);
                 Button("Undo", new(x + 8, 39, 64, 32), Undo, enabled: _state.History.CanUndo);
                 Button("Redo", new(x + 78, 39, 64, 32), Redo, enabled: _state.History.CanRedo);
-                Button("Test", new(_size.X - 112, 39, 96, 32), Test, color: new Color(25, 111, 57));
+                Button("Check", new(_size.X - 206, 39, 88, 32), ()=>NextIssue(), diagnosticName:"Check level");
+                Button("Test", new(_size.X - 112, 39, 96, 32), TestWithCheck, color: new Color(25, 111, 57));
                 Box(new(0, 80, _size.X, 24), Panel);
-                Label((_state.Name + (Dirty ? "  *" : "")) + "  /  " + (Dirty ? "Unsaved changes" : "Ready"), new(16, 80, _size.X - 130, 24), 14, Dirty ? Gold : Muted);
+                Label((_state.Name + (Dirty ? "  *" : "")) + "  /  " + (Dirty ? "Unsaved changes" : "Ready"), new(16, 80, _size.X - 180, 24), 14, Dirty ? Gold : Muted);
+                Button("Keys", new(_size.X - 154, 79, 66, 24), ()=>{_modal="help";_rebuild=true;}, diagnosticName:"Keyboard help");
                 Button("Back", new(_size.X - 82, 79, 66, 24), ()=>Guard(()=>{DeleteRecovery();GameNavigation.GoTo(GameSceneId.MainMenu);}));
                 int paletteRows=(Options().Length+1)/2;
                 int modeY=292+(_category==2?Options().Length*48:paletteRows*68)+36;
@@ -324,7 +328,7 @@ public partial class EditorScene
                     Box(new(18,_size.Y-127,_layout.Left.Width-36,1),Border);
                     Label("B Brush   F Fill",new(18,_size.Y-116,_layout.Left.Width-36,20),11,Muted);
                     Label("V Select   E Erase",new(18,_size.Y-94,_layout.Left.Width-36,20),11,Muted);
-                    Label("G Grid   F5 Test",new(18,_size.Y-72,_layout.Left.Width-36,20),11,Muted);
+                    Label("F7 Check   F1 Keys",new(18,_size.Y-72,_layout.Left.Width-36,20),11,Muted);
                 }
                 Label(_overview ? $"WORLD / {_editor._rooms.Length} ROOMS" : $"ROOM {_editor.RoomNumber:00}", new(_layout.Canvas.X + 5, 110, 160, 26), 16, Muted);
                 if (_overview) DrawWorld();
@@ -427,8 +431,8 @@ public partial class EditorScene
                     Button($"Enemy level: {_enemyLevel}", new(x,rect.Y+256,width,30),()=>{_enemyLevel=_enemyLevel%3+1;_rebuild=true;});
                 else if (_category == 4)
                     Button($"Height: {_mechanismHeight} cells",new(x,rect.Y+256,width,30),()=>{_mechanismHeight=_mechanismHeight%12+1;_rebuild=true;});
-                else Label("Snap to grid: 8 px", new(x, rect.Y + 256, width, 25), 15, Muted);
-                SectionHeader("ROOM MAP",new(rect.X+7,rect.Y+294,rect.Width-14,24));
+                else Label(Summary(), new(x, rect.Y + 256, width, 25), 13, Muted);
+                SectionHeader("ROOM MAP  (empty cell: add)",new(rect.X+7,rect.Y+294,rect.Width-14,24));
                 int mapY = rect.Y + 324;
                 bool compactMap = rect.Height < 540;
                 int cell = Math.Min(26, Math.Min(width / 8,Math.Max(8,(rect.Bottom-mapY-(compactMap?44:92))/8)));
@@ -440,12 +444,17 @@ public partial class EditorScene
                         if (id > 0) { FinishStroke();SelectWorldRoom(id,center:true);_selection=null;_rebuild=true; }
                         else Change(()=>{_editor.AddRoomAt(gx,gy);if(_overview){_worldCamera.CenterRoom(_editor.RoomNumber,_editor._stage.RoomGrid);RefreshWorldBounds();}});
                     }, id == _editor.RoomNumber,diagnosticName:$"room_map.{gx},{gy}.room_{id}");
-                    if (id > 0) Label(id.ToString("00"), new(x + col * cell + 1, mapY + row * cell + 1, cell - 2, cell - 2), cell < 16 ? 6 : cell < 22 ? 9 : 11, id == _editor.RoomNumber ? Gold : TextColor);
+                    if (id > 0) Label(id.ToString("00"), new(x + col * cell, mapY + row * cell, cell - 2, cell - 2), cell < 16 ? 6 : cell < 22 ? 9 : 11, id == _editor.RoomNumber ? Gold : TextColor, centered: true);
                 }
-                if(!compactMap)Label("Empty cell: add a room", new(x, mapY + cell * 8 + 8, width, 42), 13, Muted);
+                if(!compactMap)DeleteRoomButton(new(x, mapY + cell * 8 + 10, width, 30));
                 int footerY=mapY+cell*8+(compactMap?8:51);
                 Button("Copy", new(x, footerY, width / 2 - 4, 30), CopySelection, enabled: _selection != null);
                 Button("Paste", new(x + width / 2 + 4, footerY, width / 2 - 4, 30), ()=>Change(Paste), enabled: _clipboard != null);
+                if (compactMap && footerY + 70 <= rect.Bottom) DeleteRoomButton(new(x, footerY + 36, width, 30));
+            }
+            private void DeleteRoomButton(Rectangle bounds)
+            {
+                Button($"Delete room {_editor.RoomNumber:00}", bounds, ConfirmDeleteRoom, enabled: _editor._rooms.Length > 1, diagnosticName:"Delete room");
             }
 
             private void Frame(Rectangle rect,Color fill)

@@ -218,6 +218,7 @@ public partial class EditorScene
                     for(int i=0;i<id.Length;i++)MsxScreen.Draw(_batcher,"digit_"+id[i],rect.X+(3+i*8)*_uiScale,rect.Y+2*_uiScale,color:active?Background:TextColor,scale:_uiScale);
                 }
                 if(_selection is {} selection && _worldBounds.ContainsKey(_selectionRoom))Outline(_batcher,WorldCellPixels(_selectionRoom,selection),Gold);
+                if(_issueMarker is {} issue && _worldBounds.ContainsKey(issue.Room))Outline(_batcher,WorldCellPixels(issue.Room,issue.Cells),IssueColor);
                 if(_hoverCell is {} cell && _worldBounds.ContainsKey(_hoverRoom)&&_modal==null&&!_panning)
                     Outline(_batcher,WorldCellPixels(_hoverRoom,new(cell.X,cell.Y,1,1)),Color.White);
                 _batcher.End();

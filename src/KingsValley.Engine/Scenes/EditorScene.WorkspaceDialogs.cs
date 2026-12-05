@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.IO;
 using System.Linq;
@@ -19,7 +19,7 @@ public partial class EditorScene
                 _buttons.Clear();
                 Box(new(0,0,_size.X,_size.Y),new Color(0,0,0,210));
                 int width=Math.Min(_size.X-48,_modal=="properties"?460:840);
-                int height=Math.Min(_size.Y-60,_modal=="properties"?660:_modal is "templates" or "slots"?490:280);
+                int height=Math.Min(_size.Y-60,_modal=="properties"?660:_modal is "templates" or "slots" or "help"?490:280);
                 var panel=new Rectangle((_size.X-width)/2,(_size.Y-height)/2,width,height);
                 Box(panel,Border);Box(new(panel.X+1,panel.Y+1,panel.Width-2,panel.Height-2),Panel);
                 int x=panel.X+24,y=panel.Y+20;
@@ -41,6 +41,16 @@ public partial class EditorScene
                         Label("Replace saved slot?",new(x,y,width-48,35),25,Gold);
                         Label(_message,new(x,y+58,width-48,75),19);
                         Button("Replace",new(x,panel.Bottom-67,145,40),()=>{var action=_pending;_pending=null;_modal=null;action?.Invoke();_rebuild=true;});break;
+                    case "delete-room":
+                        Label("Delete this room?",new(x,y,width-48,35),25,Gold);
+                        Label(_message,new(x,y+58,width-48,75),19);
+                        Button("Delete",new(x,panel.Bottom-67,145,40),()=>{var action=_pending;_pending=null;_modal=null;action?.Invoke();_rebuild=true;});break;
+                    case "test-issues":
+                        Label("This level cannot be completed yet",new(x,y,width-48,35),25,Gold);
+                        Label(_message,new(x,y+58,width-48,75),19);
+                        Button("Show problem",new(x,panel.Bottom-67,160,40),()=>{_modal=null;NextIssue(restart:true);});
+                        Button("Test anyway",new(x+174,panel.Bottom-67,140,40),()=>{_modal=null;_rebuild=true;Test();});break;
+                    case "help": DrawHelp(panel);break;
                     case "error":
                         Label("Unable to complete the action",new(x,y,width-48,40),24,Gold);
                         Label(_message,new(x,y+59,width-48,112),18);break;
@@ -54,7 +64,7 @@ public partial class EditorScene
                     case "properties": DrawProperties(new(panel.X,panel.Y+2,panel.Width,panel.Height-38));break;
                 }
                 if(_modal!="recovery")
-                    Button(_modal=="confirm"?"Cancel":"Close",new(panel.Right-106,panel.Bottom-58,82,34),()=>{_modal=null;_pending=null;_rebuild=true;});
+                    Button(_modal is "confirm" or "delete-room" or "test-issues"?"Cancel":"Close",new(panel.Right-106,panel.Bottom-58,82,34),()=>{_modal=null;_pending=null;_rebuild=true;});
             }
 
             private void DrawTemplates(Rectangle panel)
