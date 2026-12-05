@@ -376,3 +376,28 @@ The **FRS enhancement patches v1.1**, copyright 2011 FRS, retain their own licen
 Translation contributors credited in the original package: **Jazzin, BiFi, Vampier, pegase, Metalion and iamweasel2**. Logo contributors: **SLotman and pegase**. The complete, controlling license and credits remain in `README.TXT` inside the [unmodified bundled ZIP](third_party/FRS/KingsValley_II_EnhancementPatches.zip).
 
 Thanks to the **openMSX** project for its implementation references, debugger and software database used in research. The shipped extractor runs independently; it does not invoke openMSX. MonoGame, Nez, Gum, MsxAudio, MsxGraphics and other dependencies retain their respective licenses.
+
+## Trailer
+
+The level editor trailer is ready and will be published on YouTube soon. The link will be added here. It
+comes as a 16:9 1080p60 cut (1 min 20 s) and a vertical 1080x1920 cut (30 s) for Shorts, Reels and Stories.
+All footage was captured from version 1.2.0 running on content extracted on the author's machine; nothing in
+it is redrawn.
+
+| Scene | What it shows |
+| --- | --- |
+| **The level editor** | King's Valley II version 1.2.0: build your own pyramids with the cartridge's real artwork. |
+| **Start from any stage** | From Game: the 140 cartridge stages of MSX1, MSX2 and the Edit Contest. The originals stay untouched. |
+| **Real artwork, three views** | The stage browser in Grid, Cards and Large views, each drawn with the cartridge's own art. |
+| **See every room at once** | The full stage: paint across rooms, zoom and pan the whole map. |
+| **Six pyramids, two cartridges** | Switching the pyramid theme and between MSX1 and MSX2 graphics; the edits stay. |
+| **Paint your rooms** | Solid walls, soft blocks and ladders. |
+| **Change your mind freely** | Fill whole areas at once; every stroke is one Undo. |
+| **Vick, the door, the soul stones** | Placing the player start, the exit door and every soul stone that opens it. |
+| **Mummies and guards** | Enemies drawn the way the game first shows them. |
+| **Pickaxes, boomerangs, traps** | Every item and mechanism of the original. |
+| **Drag anything into place** | Objects move by whole cells, and Undo puts them back. |
+| **Find problems before you play** | Check (F7) finds and fixes a soul stone buried in a wall. |
+| **Grow your pyramid** | Up to 64 rooms, with a live stage map. |
+| **Play it instantly** | F5 test-plays with the real rules and enemies; Escape returns to the editor. |
+| **Build. Test. Share.** | Free and open source. You supply a supported ROM; King's Valley II is (c) Konami. |

@@ -112,3 +112,28 @@ não está incluído, e os patches da FRS mantêm seus próprios termos não com
 - [MSXScope](https://github.com/wagenheimer/MsxAudio): o player e extrator de música de MSX usado por este jogo.
 - [MsxGraphics](https://github.com/wagenheimer/MsxGraphics): os decodificadores de vídeo do MSX e o relatório de extração, compartilhados pelos dois King's Valley.
 - [Todos os projetos MSX](https://msx.wagenheimer.com/pt/): o hub com os sites dos projetos.
+
+## Trailer
+
+O trailer do editor de fases está pronto e vai ser publicado no YouTube em breve. O link entra aqui. Ele tem
+uma versão 16:9 em 1080p60 (1 min 20 s) e uma vertical em 1080x1920 (30 s) para Shorts, Reels e Stories.
+Todas as imagens foram capturadas da versão 1.2.0 rodando com conteúdo extraído na máquina do autor; nada
+foi redesenhado.
+
+| Cena | O que mostra |
+| --- | --- |
+| **O editor de fases** | King's Valley II versão 1.2.0: crie suas pirâmides com a arte real do cartucho. |
+| **Comece de qualquer fase** | From Game: as 140 fases dos cartuchos de MSX1, MSX2 e do Edit Contest. As originais ficam intactas. |
+| **Arte real, três visualizações** | O navegador de fases nas visões Grade, Cartões e Grande, todas com a arte do próprio cartucho. |
+| **Todas as salas de uma vez** | A fase inteira: pinte entre salas, dê zoom e percorra o mapa todo. |
+| **Seis pirâmides, dois cartuchos** | Trocando o tema da pirâmide e entre os gráficos de MSX1 e MSX2; as edições continuam. |
+| **Pinte suas salas** | Paredes sólidas, blocos macios e escadas. |
+| **Mude de ideia à vontade** | Preencha áreas inteiras de uma vez; cada traço é um Desfazer. |
+| **Vick, a porta, as soul stones** | Colocando o início do jogador, a porta de saída e cada soul stone que a abre. |
+| **Múmias e guardas** | Inimigos desenhados como o jogo os mostra primeiro. |
+| **Picaretas, bumerangues, armadilhas** | Todos os itens e mecanismos do original. |
+| **Arraste tudo para o lugar** | Objetos andam por células inteiras, e o Desfazer os devolve. |
+| **Ache problemas antes de jogar** | A verificação (F7) encontra e corrige uma soul stone enterrada na parede. |
+| **Aumente sua pirâmide** | Até 64 salas, com um mapa da fase ao vivo. |
+| **Jogue na hora** | F5 testa com as regras e inimigos reais; Escape volta ao editor. |
+| **Crie. Teste. Compartilhe.** | Livre e de código aberto. Você fornece uma ROM suportada; King's Valley II é (c) Konami. |
