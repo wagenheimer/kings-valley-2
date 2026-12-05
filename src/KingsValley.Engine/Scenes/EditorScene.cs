@@ -202,14 +202,14 @@ public partial class EditorScene : SceneBase
             _ => "knife",
         };
 
-        // The ROM shares an atlas across kinds: frame 0 is a mummy, not a
-        // generic enemy pose. GuardGround uses 9 and RockRoll uses 17.
+        // The ROM shares an atlas across kinds: frame 0 is a mummy, not a generic enemy pose. A guard is shown as
+        // the statue it first appears as after its cloud (B2FE: frames 0x18/0x19, then 7), and RockRoll uses 17.
         private static string EditorEnemySprite(EnemyKind kind)
         {
             bool msx1=RomContent.Flavor==ArtFlavor.Msx1;
             return kind switch
             {
-                EnemyKind.Guard=>$"enemy_t{(msx1?3:2)}_09",
+                EnemyKind.Guard=>$"enemy_t{(msx1?3:2)}_07",
                 EnemyKind.Rock=>$"enemy_t{(msx1?4:6)}_17",
                 EnemyKind.GoldMummy=>"enemy_t2_00",
                 _=>"enemy_t1_00"
@@ -217,6 +217,13 @@ public partial class EditorScene : SceneBase
         }
 
         private static string CoffinSprite(int pyramid) => $"coffin_p{pyramid}";
+
+        /// <summary>A one-letter badge on a dark square, drawn beside an object rather than over its art.</summary>
+        private static void KindBadge(Batcher batcher, string letter, int x, int y)
+        {
+            MsxScreen.Fill(batcher, new Rectangle(x, y, 10, 10), Color.Black);
+            MsxScreen.Text(batcher, letter, x + 1, y + 1, Color.Yellow);
+        }
 
         /// <summary>The edited stage as a definition (see <see cref="StageDocument.ToDefinition"/>).</summary>
         private StageDefinition CurrentDefinition() => _doc.ToDefinition();
@@ -265,7 +272,7 @@ public partial class EditorScene : SceneBase
                 for (int y = 0; y <= Rows; y++) MsxScreen.Fill(batcher, new Rectangle(0, y * Cell, Columns * Cell, 1), gridColor);
             }
 
-            DrawRoomObjects(batcher, p, RoomNumber, _doc.SoulStones, _doc.Coffins, _doc.Items, _doc.Mechanisms, _doc.ExitDoor, _doc.PlayerStart);
+            DrawRoomObjects(batcher, p, RoomNumber, _doc.SoulStones, _doc.Coffins, _doc.Items, _doc.Mechanisms, _doc.ExitDoor, _doc.PlayerStart, labels: !_renderPlain);
             if (_renderPlain) return;
             var start = _doc.PlayerStart;
             if (start.Room == RoomNumber) Outline(batcher, new Rectangle(start.X - 1, start.Y - 9, 18, 26), Color.Cyan);
@@ -276,11 +283,12 @@ public partial class EditorScene : SceneBase
         /// <summary>
         /// Draws a room's objects over its background, as the editor shows them: the exit door with its studs, soul
         /// stones, sarcophagi and enemies, items, push blocks and Vick. Rotating doors, traps and falling walls are part
-        /// of the background texture.
+        /// of the background texture. With <paramref name="labels"/>, a sarcophagus gets a small M (mummy) or G (gold
+        /// mummy) badge in its corner, because both kinds share the same sarcophagus art.
         /// </summary>
         private static void DrawRoomObjects(Batcher batcher, int pyramid, int room, IReadOnlyList<StagePoint> stones,
             IReadOnlyList<CoffinDefinition> coffins, IReadOnlyList<ItemDefinition> items, IReadOnlyList<MechanismDefinition> mechanisms,
-            DoorDefinition exitDoor, StagePoint start)
+            DoorDefinition exitDoor, StagePoint start, bool labels = false)
         {
             int p = pyramid;
             var door = exitDoor.Position;
@@ -293,19 +301,16 @@ public partial class EditorScene : SceneBase
             foreach (var s in stones.Where(s => s.Room == room))
                 MsxScreen.Draw(batcher, $"soulstone_p{p}", s.X, s.Y);
 
-            // Mummies use the 24 px sarcophagus; guards and rocks use their own 16 x 16 sprite.
+            // Mummies use the 24 px sarcophagus; guards and rocks have no sarcophagus (they appear in a cloud), so they
+            // are shown with their own 16 x 16 sprite. Nothing is written over the art.
             foreach (var c in coffins.Where(c => c.Position.Room == room))
             {
                 if (c.Kind is EnemyKind.Mummy or EnemyKind.GoldMummy)
                 {
                     MsxScreen.Draw(batcher, CoffinSprite(p), c.Position.X, c.Position.Y - 8);
-                    MsxScreen.Text(batcher, c.Kind == EnemyKind.Mummy ? "M" : "G", c.Position.X + 4, c.Position.Y, Color.Yellow);
+                    if (labels) KindBadge(batcher, c.Kind == EnemyKind.Mummy ? "M" : "G", c.Position.X + 11, c.Position.Y - 13);
                 }
-                else
-                {
-                    MsxScreen.Draw(batcher, EditorEnemySprite(c.Kind), c.Position.X, c.Position.Y);
-                    MsxScreen.Text(batcher, c.Kind == EnemyKind.Guard ? "P" : "R", c.Position.X + 4, c.Position.Y, Color.Yellow);
-                }
+                else MsxScreen.Draw(batcher, EditorEnemySprite(c.Kind), c.Position.X, c.Position.Y);
             }
 
             foreach (var item in items.Where(i => i.Position.Room == room))
