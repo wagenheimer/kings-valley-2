@@ -115,8 +115,8 @@ não está incluído, e os patches da FRS mantêm seus próprios termos não com
 
 ## Trailer
 
-O trailer do editor de fases está pronto e vai ser publicado no YouTube em breve. O link entra aqui. Ele tem
-uma versão 16:9 em 1080p60 (1 min 20 s) e uma vertical em 1080x1920 (30 s) para Shorts, Reels e Stories.
+Assista ao [trailer do editor de fases no YouTube](https://www.youtube.com/watch?v=vPjP-x6xi68) (16:9, 1080p60,
+1 min 20 s) ou à [versão vertical como YouTube Short](https://www.youtube.com/shorts/Rj_F1fZUz2s) (1080x1920, 30 s).
 Todas as imagens foram capturadas da versão 1.2.0 rodando com conteúdo extraído na máquina do autor; nada
 foi redesenhado.
 

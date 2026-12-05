@@ -379,8 +379,8 @@ Thanks to the **openMSX** project for its implementation references, debugger an
 
 ## Trailer
 
-The level editor trailer is ready and will be published on YouTube soon. The link will be added here. It
-comes as a 16:9 1080p60 cut (1 min 20 s) and a vertical 1080x1920 cut (30 s) for Shorts, Reels and Stories.
+Watch the [level editor trailer on YouTube](https://www.youtube.com/watch?v=vPjP-x6xi68) (16:9, 1080p60,
+1 min 20 s) or the [vertical cut as a YouTube Short](https://www.youtube.com/shorts/Rj_F1fZUz2s) (1080x1920, 30 s).
 All footage was captured from version 1.2.0 running on content extracted on the author's machine; nothing in
 it is redrawn.
 
