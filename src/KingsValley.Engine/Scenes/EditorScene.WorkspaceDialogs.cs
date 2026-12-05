@@ -67,18 +67,30 @@ public partial class EditorScene
                     Button(_modal is "confirm" or "delete-room" or "test-issues"?"Cancel":"Close",new(panel.Right-106,panel.Bottom-58,82,34),()=>{_modal=null;_pending=null;_rebuild=true;});
             }
 
-            private bool _templateCards;
+            private bool _templateCards, _templateLarge;
             private int _templatePage;
-            private const int CardColumns = 4, CardRows = 3;
+            /// <summary>Cards per row and per page: Large shows two stages at a time so tall multi-room stages stay readable.</summary>
+            private int CardColumns => _templateLarge ? 2 : 4;
+            private int CardRows => _templateLarge ? 1 : 3;
+
+            /// <summary>Switches the browser view, keeping the first stage of the current page in view.</summary>
+            private void SetTemplateView(bool cards, bool large)
+            {
+                int first = _templateCards ? _templatePage * CardColumns * CardRows : 0;
+                _templateCards = cards; _templateLarge = large;
+                _templatePage = first / (CardColumns * CardRows);
+                _rebuild = true;
+            }
 
             /// <summary>The From Game browser: a compact grid of every stage, or pages of large cards with details.</summary>
             private void DrawTemplates(Rectangle panel)
             {
                 int x=panel.X+24,y=panel.Y+20,width=panel.Width-48;
                 Label("From Game",new(x,y,width,34),25,Gold);
-                Label("Open a stage as an editable copy. Game stages remain unchanged.",new(x,y+43,width-230,30),17,Muted);
-                Button("Grid",new(panel.Right-230,y+40,100,32),()=>{_templateCards=false;_rebuild=true;},!_templateCards,diagnosticName:"templates.grid");
-                Button("Cards",new(panel.Right-124,y+40,100,32),()=>{_templateCards=true;_rebuild=true;},_templateCards,diagnosticName:"templates.cards");
+                Label("Open a stage as an editable copy. Game stages remain unchanged.",new(x,y+43,width-336,30),17,Muted);
+                Button("Grid",new(panel.Right-336,y+40,100,32),()=>SetTemplateView(false,false),!_templateCards,diagnosticName:"templates.grid");
+                Button("Cards",new(panel.Right-230,y+40,100,32),()=>SetTemplateView(true,false),_templateCards&&!_templateLarge,diagnosticName:"templates.cards");
+                Button("Large",new(panel.Right-124,y+40,100,32),()=>SetTemplateView(true,true),_templateLarge,diagnosticName:"templates.large");
                 var sources=EditorTemplateCatalog.Available();
                 if(sources.Count==0){Label("Extract a supported cartridge first.",new(x,y+100,width,60),20);return;}
                 _templateSource=Math.Clamp(_templateSource,0,sources.Count-1);
@@ -100,11 +112,10 @@ public partial class EditorScene
                 {
                     int number=i+1;var bounds=new Rectangle(area.X+i%10*cellWidth,area.Y+i/10*cellHeight,cellWidth-6,cellHeight-6);
                     Button("",bounds,()=>LoadTemplate(source,number),diagnosticName:$"template.{source.Variant}.{number:00}");
-                    if(cellHeight>=48&&StagePreviewFor(source,number).Texture is {} thumbnail)
-                        Thumbnail(thumbnail,thumbnail.Bounds,new(bounds.X+4,bounds.Y+18,bounds.Width-8,bounds.Height-22));
+                    if(cellHeight>=48)StagePicture(source,number,new(bounds.X+4,bounds.Y+18,bounds.Width-8,bounds.Height-22));
                     Label(number.ToString("00"),cellHeight>=48?new(bounds.X+5,bounds.Y+1,40,17):bounds,cellHeight>=48?12:15,TextColor,centered:cellHeight<48);
                 }
-                Label($"{source.StageCount} stages  /  Cards shows larger maps with details",new(area.X,area.Bottom+10,area.Width-130,38),16,Muted);
+                Label($"{source.StageCount} stages  /  Cards and Large show bigger maps with details",new(area.X,area.Bottom+10,area.Width-130,38),16,Muted);
             }
             private static string Count(int value,string noun)=>$"{value} {noun}{(value==1?"":"s")}";
             private void DrawTemplateCards(EditorTemplateSource source,Rectangle area,Rectangle panel)
@@ -117,14 +128,13 @@ public partial class EditorScene
                     int number=_templatePage*perPage+slot+1;
                     if(number>source.StageCount)break;
                     var bounds=new Rectangle(area.X+slot%CardColumns*cardWidth,area.Y+slot/CardColumns*cardHeight,cardWidth-10,cardHeight-10);
-                    var preview=StagePreviewFor(source,number);
+                    var stage=StagePreviewFor(source,number).Stage;
                     Button("",bounds,()=>LoadTemplate(source,number),diagnosticName:$"template.{source.Variant}.{number:00}");
                     Box(new(bounds.X+1,bounds.Y+1,bounds.Width-2,30),new Color(29,43,63));
                     Label($"Stage {number:00}",new(bounds.X+10,bounds.Y+2,bounds.Width/2,28),16,Gold);
-                    if(preview.Pyramid>0)Label($"Pyramid {preview.Pyramid}",new(bounds.X+bounds.Width/2,bounds.Y+2,bounds.Width/2-10,28),13,Muted);
-                    if(preview.Texture is {} thumbnail)
-                        Thumbnail(thumbnail,thumbnail.Bounds,new(bounds.X+10,bounds.Y+38,bounds.Width-20,bounds.Height-72));
-                    Label($"{Count(preview.Rooms,"room")}  ·  {Count(preview.Stones,"stone")}  ·  {Count(preview.Enemies,"foe")}",new(bounds.X+10,bounds.Bottom-30,bounds.Width-20,26),13,Muted,centered:true);
+                    if(stage!=null)Label($"Pyramid {stage.Pyramid}",new(bounds.X+bounds.Width/2,bounds.Y+2,bounds.Width/2-10,28),13,Muted);
+                    StagePicture(source,number,new(bounds.X+8,bounds.Y+36,bounds.Width-16,bounds.Height-68));
+                    if(stage!=null)Label($"{Count(stage.Rooms.Count,"room")}  ·  {Count(stage.SoulStones.Count,"stone")}  ·  {Count(stage.Coffins.Count,"foe")}",new(bounds.X+10,bounds.Bottom-30,bounds.Width-20,26),13,Muted,centered:true);
                 }
                 int pagerY=panel.Bottom-62;
                 Button("<",new(area.X,pagerY,44,34),()=>{_templatePage--;_rebuild=true;},enabled:_templatePage>0,diagnosticName:"templates.previous");

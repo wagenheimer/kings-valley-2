@@ -149,18 +149,4 @@ public class StageThumbnailTests
         Assert.Equal(ThumbnailPixel.ExitDoor, image.At(32 / 8, 144 / 8));
         Assert.Equal(ThumbnailPixel.Wall, image.At(0, 25));                // second room starts after the gap
     }
-
-    [Fact]
-    public void RoomMapPlacesEachRoomAtItsGridCell()
-    {
-        var stage = StageTestData.Stage(StageTestData.Json(new[] { StageTestData.Box() },
-            grid: "[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]]"));
-
-        var image = StageThumbnail.RoomMap(stage);
-
-        Assert.Equal((256, 192), (image.Width, image.Height));
-        Assert.Equal(ThumbnailPixel.Outside, image.At(0, 0));
-        Assert.Equal(ThumbnailPixel.Wall, image.At(3 * 32, 2 * 24));
-        Assert.Equal(ThumbnailPixel.Empty, image.At(3 * 32 + 10, 2 * 24 + 10));
-    }
 }

@@ -93,11 +93,11 @@ public partial class EditorScene
             }
 
             public void InvalidateWorldRoom(int room)
-            { _worldPreviewValid.Remove(room);_worldDirty=true; }
+            { _worldPreviewValid.Remove(room);_mapValid.Remove(room);_worldDirty=true; }
             private void InvalidateWorld()
-            { _worldPreviewValid.Clear();_worldDirty=true; }
+            { _worldPreviewValid.Clear();_mapValid.Clear();_worldDirty=true; }
             public void OnGraphicsReloaded()
-            {InvalidateWorld();_rebuild=true;}
+            {InvalidateWorld();ForgetArt();_rebuild=true;}
             private void RefreshWorldBounds()
             {
                 _worldBounds.Clear();

@@ -255,7 +255,7 @@ The contextual action follows the player's state and held tool. In the **ESC sys
 
 The application includes three save-state slots with viewport thumbnails, a stage editor and access to the original ending puzzle. These tools are separate from the Contest cartridge's native stage-selection flow.
 
-The [level editor](docs/en/LEVEL_EDITOR.md) provides a desktop workspace with native room previews, six pyramid themes, room creation and deletion, terrain fill, selection, object dragging, undo/redo, a stage minimap, a level check that jumps to each problem, and play-testing. **From Game** browses all installed Original stages (60 per MSX version) and Contest stages (20) with map thumbnails and loads editable copies. **Save As** exports portable `.kv2level` documents; the ten local slots remain available. Shared levels require the matching cartridge extraction and contain no ROM assets.
+The [level editor](docs/en/LEVEL_EDITOR.md) provides a desktop workspace with native room previews, six pyramid themes, room creation and deletion, terrain fill, selection, object dragging, undo/redo, a stage minimap, a level check that jumps to each problem, and play-testing. **From Game** browses all installed Original stages (60 per MSX version) and Contest stages (20) with pictures drawn from the cartridge artwork and loads editable copies. **Save As** exports portable `.kv2level` documents; the ten local slots remain available. Shared levels require the matching cartridge extraction and contain no ROM assets.
 
 ## Build from source
 

@@ -36,6 +36,8 @@ public partial class EditorScene
     {
         private Workspace? _workspace;
         private bool _renderWorkspaceRoom;
+        /// <summary>Draw the room without grid, Vick's outline or workspace overlays (minimap and thumbnails).</summary>
+        private bool _renderPlain;
         public override void OnAddedToEntity()
         {
             base.OnAddedToEntity();
@@ -124,6 +126,7 @@ public partial class EditorScene
                 string? diagnostic = Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_DIALOG");
                 if (diagnostic is "templates" or "slots" or "properties" or "help") _modal = diagnostic;
                 if (diagnostic == "template-cards") { _modal = "templates"; _templateCards = true; }
+                if (diagnostic == "template-large") { _modal = "templates"; _templateCards = true; _templateLarge = true; }
             }
             private bool _dirty;
             private bool Dirty => _dirty;
@@ -232,6 +235,8 @@ public partial class EditorScene
                 var device = Nez.Core.GraphicsDevice; var previous = device.GetRenderTargets();
                 try
                 {
+                    PaintQueuedArt();
+                    RefreshStageMap();
                     if (_overview)
                     {
                         if (!_worldDirty) return;

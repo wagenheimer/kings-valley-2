@@ -18,11 +18,11 @@ Room textures are created on demand and reused. Editing several cells in one upd
 
 Choose **From Game**, select an installed cartridge, then select a stage. Validated extractions provide **MSX1 / Original** (60 stages), **MSX2 / Original** (60 stages), and **MSX2 / Contest** (20 stages). A source appears only when its extraction is available. Loading a stage creates an editable copy and selects that cartridge's graphics. It never writes into the extracted game stages.
 
-Each stage shows a map of its rooms drawn from the level data: terrain in one pixel per cell (wall, soft block, ladder) with marks for soul stones (gold), Vick (cyan), the exit door (white), enemies (red) and items (green). **Grid** lists every stage of the cartridge at once. **Cards** shows twelve stages per page with a larger map, the pyramid, and the number of rooms, soul stones and enemies; change page with the arrows, the mouse wheel or PageUp/PageDown.
+Each stage shows all of its rooms at their room-map positions, drawn with the selected cartridge's own artwork and objects. A schematic map (terrain cells with coloured marks for stones, Vick, the door, enemies and items) is shown briefly while the artwork is being drawn. **Grid** lists every stage of the cartridge at once. **Cards** shows twelve stages per page with a larger map, the pyramid, and the number of rooms, soul stones and enemies. **Large** shows two stages per page, so stages with several stacked rooms stay readable. Change page with the arrows, the mouse wheel or PageUp/PageDown.
 
 Use **New** for an empty room. Select an existing cell in the right-hand room map to visit it, or an empty cell to add a room. The map supports up to 64 rooms. **PageUp** and **PageDown** step through the rooms by number.
 
-Below the room map, **Stage map** draws every room at its room-map position with the same schematic colours. It updates after each edit, outlines the active room and switches room on click.
+Below the room map, **Stage map** draws every room at its room-map position with the room artwork and objects. It updates after each edit, outlines the active room and switches room on click.
 
 **Delete room** in the Inspector removes the current room after confirmation. Its terrain, objects and ladders go with it, later rooms are renumbered, and Vick's start or the exit door move to room 01 if they were in the deleted room. **Undo** restores it. A level always keeps at least one room.
 
@@ -105,4 +105,4 @@ For a controlled warm-cache check, `KINGSVALLEY_EDITOR_REBUILD_PROBE=1` rebuilds
 
 ## Code layout
 
-The level being edited is a `StageDocument` (`src/KingsValley.Core/Stages`): terrain, room map, objects and every edit operation, with no graphics or input. `StageThumbnail` draws the schematic maps and `LevelValidator` runs Check. The `EditorScene.Workspace*` partials in `src/KingsValley.Engine/Scenes` only turn input into document calls and draw the result. `StageDocumentTests` and `LevelEditingTests` cover the document without a window.
+The level being edited is a `StageDocument` (`src/KingsValley.Core/Stages`): terrain, room map, objects and every edit operation, with no graphics or input. `StageThumbnail` draws the schematic placeholder maps and `LevelValidator` runs Check. The `EditorScene.Workspace*` partials in `src/KingsValley.Engine/Scenes` only turn input into document calls and draw the result. `StageDocumentTests` and `LevelEditingTests` cover the document without a window.

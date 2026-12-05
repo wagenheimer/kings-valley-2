@@ -218,14 +218,6 @@ public partial class EditorScene : SceneBase
 
         private static string CoffinSprite(int pyramid) => $"coffin_p{pyramid}";
 
-        /// <summary>Draws the exit door with the golden studs for the stage's soul-stone count, as the ROM does.</summary>
-        private void DrawExitDoor(Batcher batcher, int pyramid, float x, float y)
-        {
-            MsxScreen.Draw(batcher, $"door_f0_p{pyramid}", x, y);
-            foreach (byte b in DoorStudLayouts.For(_doc.SoulStones.Count))
-                MsxScreen.Draw(batcher, $"door_stud_p{pyramid}", x + (b & 3) * 8, y + ((b >> 2) & 3) * 8);
-        }
-
         /// <summary>The edited stage as a definition (see <see cref="StageDocument.ToDefinition"/>).</summary>
         private StageDefinition CurrentDefinition() => _doc.ToDefinition();
 
@@ -266,20 +258,43 @@ public partial class EditorScene : SceneBase
             else
                 MsxScreen.Fill(batcher, new Rectangle(0, 0, GameConstants.DesignWidth, GameConstants.DesignHeight), Color.Black);
 
-            if (_showGrid)
+            if (_showGrid && !_renderPlain)
             {
                 var gridColor = new Color(28, 28, 42, 160);
                 for (int x = 0; x <= Columns; x++) MsxScreen.Fill(batcher, new Rectangle(x * Cell, 0, 1, Rows * Cell), gridColor);
                 for (int y = 0; y <= Rows; y++) MsxScreen.Fill(batcher, new Rectangle(0, y * Cell, Columns * Cell, 1), gridColor);
             }
 
-            var door = _doc.ExitDoor.Position;
-            if (door.Room == RoomNumber) DrawExitDoor(batcher, p, door.X, door.Y);
-            foreach (var s in _doc.SoulStones.Where(s => s.Room == RoomNumber))
+            DrawRoomObjects(batcher, p, RoomNumber, _doc.SoulStones, _doc.Coffins, _doc.Items, _doc.Mechanisms, _doc.ExitDoor, _doc.PlayerStart);
+            if (_renderPlain) return;
+            var start = _doc.PlayerStart;
+            if (start.Room == RoomNumber) Outline(batcher, new Rectangle(start.X - 1, start.Y - 9, 18, 26), Color.Cyan);
+
+            _workspace?.DrawCanvasOverlay(batcher);
+        }
+
+        /// <summary>
+        /// Draws a room's objects over its background, as the editor shows them: the exit door with its studs, soul
+        /// stones, sarcophagi and enemies, items, push blocks and Vick. Rotating doors, traps and falling walls are part
+        /// of the background texture.
+        /// </summary>
+        private static void DrawRoomObjects(Batcher batcher, int pyramid, int room, IReadOnlyList<StagePoint> stones,
+            IReadOnlyList<CoffinDefinition> coffins, IReadOnlyList<ItemDefinition> items, IReadOnlyList<MechanismDefinition> mechanisms,
+            DoorDefinition exitDoor, StagePoint start)
+        {
+            int p = pyramid;
+            var door = exitDoor.Position;
+            if (door.Room == room)
+            {
+                MsxScreen.Draw(batcher, $"door_f0_p{p}", door.X, door.Y);
+                foreach (byte b in DoorStudLayouts.For(stones.Count))
+                    MsxScreen.Draw(batcher, $"door_stud_p{p}", door.X + (b & 3) * 8, door.Y + ((b >> 2) & 3) * 8);
+            }
+            foreach (var s in stones.Where(s => s.Room == room))
                 MsxScreen.Draw(batcher, $"soulstone_p{p}", s.X, s.Y);
 
             // Mummies use the 24 px sarcophagus; guards and rocks use their own 16 x 16 sprite.
-            foreach (var c in _doc.Coffins.Where(c => c.Position.Room == RoomNumber))
+            foreach (var c in coffins.Where(c => c.Position.Room == room))
             {
                 if (c.Kind is EnemyKind.Mummy or EnemyKind.GoldMummy)
                 {
@@ -293,11 +308,10 @@ public partial class EditorScene : SceneBase
                 }
             }
 
-            foreach (var item in _doc.Items.Where(i => i.Position.Room == RoomNumber))
+            foreach (var item in items.Where(i => i.Position.Room == room))
                 MsxScreen.Draw(batcher, ItemSprite(item.Kind), item.Position.X, item.Position.Y);
 
-            // Rotating doors, trap doors and falling walls are part of the assembled room texture.
-            foreach (var m in _doc.Mechanisms.Where(m => m.Position.Room == RoomNumber && m.Kind == MechanismKind.MovableBlock))
+            foreach (var m in mechanisms.Where(m => m.Position.Room == room && m.Kind == MechanismKind.MovableBlock))
             {
                 if (RomContent.Flavor == ArtFlavor.Msx1)
                     MsxScreen.Draw(batcher, $"movable_block_p{p}", m.Position.X, m.Position.Y);
@@ -305,14 +319,7 @@ public partial class EditorScene : SceneBase
                     MsxScreen.Draw(batcher, $"soft_p{p}_{i}", m.Position.X + (i % 2) * 8, m.Position.Y + (i / 2) * 8);
             }
 
-            var start = _doc.PlayerStart;
-            if (start.Room == RoomNumber)
-            {
-                MsxScreen.Draw(batcher, "vick_s0_00", start.X, start.Y - 8);
-                Outline(batcher, new Rectangle(start.X - 1, start.Y - 9, 18, 26), Color.Cyan);
-            }
-
-            _workspace?.DrawCanvasOverlay(batcher);
+            if (start.Room == room) MsxScreen.Draw(batcher, "vick_s0_00", start.X, start.Y - 8);
         }
 
         private static void Outline(Batcher batcher, Rectangle r, Color color)

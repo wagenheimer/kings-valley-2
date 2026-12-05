@@ -18,7 +18,7 @@ public enum ThumbnailPixel : byte
 }
 
 /// <summary>
-/// A schematic picture of a level for the editor's minimap and stage browser: one pixel per terrain cell, with
+/// A schematic picture of a level, shown by the editor's stage browser while the artwork is being drawn: one pixel per terrain cell, with
 /// objects as small marks. It reads only level data, so it works for any cartridge without its artwork.
 /// </summary>
 public sealed record StageThumbnail(int Width, int Height, ThumbnailPixel[] Pixels)
@@ -27,17 +27,6 @@ public sealed record StageThumbnail(int Width, int Height, ThumbnailPixel[] Pixe
     public const int RoomHeight = GameConstants.RoomRows;
 
     public ThumbnailPixel At(int x, int y) => Pixels[y * Width + x];
-
-    /// <summary>Every room-map cell as a <see cref="RoomWidth"/> x <see cref="RoomHeight"/> tile, 8 x 8 tiles in all.</summary>
-    public static StageThumbnail RoomMap(StageDefinition stage)
-    {
-        var image = new StageThumbnail(8 * RoomWidth, 8 * RoomHeight, new ThumbnailPixel[64 * RoomWidth * RoomHeight]);
-        for (int y = 0; y < 8; y++)
-            for (int x = 0; x < 8; x++)
-                if (stage.RoomGrid[y, x] is > 0 and var room && room <= stage.Rooms.Count)
-                    image.DrawRoom(stage, room, x * RoomWidth, y * RoomHeight);
-        return image;
-    }
 
     /// <summary>
     /// The rooms that are in use, at their room-map positions, cropped to the occupied area. Rooms are separated by
