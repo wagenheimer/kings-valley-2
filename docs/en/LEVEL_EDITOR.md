@@ -18,13 +18,17 @@ Room textures are created on demand and reused. Editing several cells in one upd
 
 Choose **From Game**, select an installed cartridge, then select a stage. Validated extractions provide **MSX1 / Original** (60 stages), **MSX2 / Original** (60 stages), and **MSX2 / Contest** (20 stages). A source appears only when its extraction is available. Loading a stage creates an editable copy and selects that cartridge's graphics. It never writes into the extracted game stages.
 
+Each stage shows a map of its rooms drawn from the level data: terrain in one pixel per cell (wall, soft block, ladder) with marks for soul stones (gold), Vick (cyan), the exit door (white), enemies (red) and items (green). **Grid** lists every stage of the cartridge at once. **Cards** shows twelve stages per page with a larger map, the pyramid, and the number of rooms, soul stones and enemies; change page with the arrows, the mouse wheel or PageUp/PageDown.
+
 Use **New** for an empty room. Select an existing cell in the right-hand room map to visit it, or an empty cell to add a room. The map supports up to 64 rooms. **PageUp** and **PageDown** step through the rooms by number.
+
+Below the room map, **Stage map** draws every room at its room-map position with the same schematic colours. It updates after each edit, outlines the active room and switches room on click.
 
 **Delete room** in the Inspector removes the current room after confirmation. Its terrain, objects and ladders go with it, later rooms are renumbered, and Vick's start or the exit door move to room 01 if they were in the deleted room. **Undo** restores it. A level always keeps at least one room.
 
 ## Paint and configure
 
-The left palette groups **Terrain**, **Objects**, **Enemies**, **Tools**, and **Mechanisms**. Choose **Brush** to place the selected content, **Fill** for connected terrain, or **Select** to select and copy an area. Clicking an object with Select picks its type and contextual settings.
+The left palette groups **Terrain**, **Objects**, **Enemies**, **Tools**, and **Mechanisms**. Choose **Brush** to place the selected content, **Fill** for connected terrain, or **Select** to select and copy an area. Clicking an object with Select picks its type and contextual settings. **Dragging** an object with Select moves it: Vick, the exit door, soul stones, items, enemies and mechanisms move by whole cells and stay inside their room, and a solid mechanism takes its wall cells along. Undo puts it back.
 
 **Inspector > Settings > Graphics** switches between extracted MSX1 and MSX2 artwork while keeping the current stage, room, edits and history. Only installed flavors in the current campaign appear. Contest shows its own **MSX2 Contest** set and cannot switch to an Original cartridge through this selector. **F11** remains available as a shortcut. Loading another campaign uses **From Game**.
 
@@ -95,6 +99,10 @@ For a controlled warm-cache check, `KINGSVALLEY_EDITOR_REBUILD_PROBE=1` rebuilds
 
 `KINGSVALLEY_EDITOR_WORLD_EDIT_PROBE=1`, with full-stage view and a two-room-or-larger template, checks unsaved-change protection during an active stroke, a cross-room stroke, one-step Undo/Redo, anchored zoom, panning and a Test/return cycle. It restores the original room data and history after its edits. Use an isolated `KINGSVALLEY_USER_DATA` directory for this integration check, which also exercises recovery saving. Successful checks emit `full_stage_edit_pass`, `full_stage_camera_pass` and `full_stage_return_pass` events. It is disabled in normal sessions.
 
-`KINGSVALLEY_EDITOR_REVIEW_PROBE=1` needs a loaded template with two or more rooms and no problems. It deletes the current room and undoes it, removes the soul stones, confirms that Test is refused and that Check outlines the missing stones, then leaves that state on screen for a screenshot. It emits `review_delete_room_pass` and `review_check_pass`. Use an isolated `KINGSVALLEY_USER_DATA` directory.
+`KINGSVALLEY_EDITOR_REVIEW_PROBE=1` needs a loaded template with two or more rooms and no problems. It deletes the current room and undoes it, drags Vick two cells and undoes that, removes the soul stones, confirms that Test is refused and that Check outlines the missing stones, then leaves that state on screen for a screenshot. It emits `review_delete_room_pass`, `review_drag_pass` and `review_check_pass`. Use an isolated `KINGSVALLEY_USER_DATA` directory.
 
-`KINGSVALLEY_START_SCENE=editor` opens the workspace directly. `KINGSVALLEY_EDITOR_DIALOG=templates`, `slots`, `properties` or `help` opens a specific panel. `KINGSVALLEY_EDITOR_TEMPLATE_VARIANT=msx1`, `msx2`, or `msx2-contest` selects a source; combine it with `KINGSVALLEY_EDITOR_TEMPLATE_STAGE` to load a stage through the same template-loading path as the UI. `KINGSVALLEY_USER_DATA` redirects application preferences and custom levels for isolated tests. These overrides do not modify the normal user data directory.
+`KINGSVALLEY_START_SCENE=editor` opens the workspace directly. `KINGSVALLEY_EDITOR_DIALOG=templates`, `template-cards`, `slots`, `properties` or `help` opens a specific panel. `KINGSVALLEY_EDITOR_TEMPLATE_VARIANT=msx1`, `msx2`, or `msx2-contest` selects a source; combine it with `KINGSVALLEY_EDITOR_TEMPLATE_STAGE` to load a stage through the same template-loading path as the UI. `KINGSVALLEY_USER_DATA` redirects application preferences and custom levels for isolated tests. These overrides do not modify the normal user data directory.
+
+## Code layout
+
+The level being edited is a `StageDocument` (`src/KingsValley.Core/Stages`): terrain, room map, objects and every edit operation, with no graphics or input. `StageThumbnail` draws the schematic maps and `LevelValidator` runs Check. The `EditorScene.Workspace*` partials in `src/KingsValley.Engine/Scenes` only turn input into document calls and draw the result. `StageDocumentTests` and `LevelEditingTests` cover the document without a window.

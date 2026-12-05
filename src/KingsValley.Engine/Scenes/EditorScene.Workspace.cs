@@ -123,6 +123,7 @@ public partial class EditorScene
                 if(state!=null)ValidateWorldProbeReturn();
                 string? diagnostic = Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_DIALOG");
                 if (diagnostic is "templates" or "slots" or "properties" or "help") _modal = diagnostic;
+                if (diagnostic == "template-cards") { _modal = "templates"; _templateCards = true; }
             }
             private bool _dirty;
             private bool Dirty => _dirty;
@@ -187,6 +188,12 @@ public partial class EditorScene
                     if (_modal != null)
                     {
                         if (Pressed(Keys.Escape)) { _modal = null; _pending = null; _rebuild = true; }
+                        else if (_modal == "templates" && _templateCards)
+                        {
+                            int wheel = _mouse.ScrollWheelValue - _previousMouse.ScrollWheelValue;
+                            int step = Pressed(Keys.PageDown) || wheel < 0 ? 1 : Pressed(Keys.PageUp) || wheel > 0 ? -1 : 0;
+                            if (step != 0) { _templatePage += step; _rebuild = true; }
+                        }
                     }
                     else if(_overview) Try(UpdateWorldInput);
                     else Try(UpdateCanvasInput);
@@ -264,7 +271,7 @@ public partial class EditorScene
                 _state.WorldCamera=_worldCamera.Initialized?_worldCamera.Capture():null;
                 _workspaceState = _state; Try(() => Document().Save(RecoveryPath, ProtectedRoots));
             }
-            public void Dispose() { _root?.RemoveFromRoot(); _preview.Dispose(); _worldCanvas?.Dispose(); foreach(var target in _worldPreviews.Values)target.Dispose(); _batcher.Dispose(); }
+            public void Dispose() { _root?.RemoveFromRoot(); _preview.Dispose(); _worldCanvas?.Dispose(); foreach(var target in _worldPreviews.Values)target.Dispose(); _batcher.Dispose(); DisposeThumbnails(); }
 
             private void Rebuild()
             {
@@ -436,21 +443,24 @@ public partial class EditorScene
                 int mapY = rect.Y + 324;
                 bool compactMap = rect.Height < 540;
                 int cell = Math.Min(26, Math.Min(width / 8,Math.Max(8,(rect.Bottom-mapY-(compactMap?44:92))/8)));
+                int cellHeight = cell;
                 for (int row = 0; row < 8; row++) for (int col = 0; col < 8; col++)
                 {
                     int gx = col, gy = row, id = _editor._doc.RoomGrid[row, col];
-                    Button("", new(x + col * cell, mapY + row * cell, cell - 2, cell - 2), ()=>
+                    var bounds = new Rectangle(x + col * cell, mapY + row * cellHeight, cell - 2, cellHeight - 2);
+                    Button("", bounds, ()=>
                     {
                         if (id > 0) { FinishStroke();SelectWorldRoom(id,center:true);_selection=null;_rebuild=true; }
                         else Change(()=>{_editor.AddRoomAt(gx,gy);if(_overview){_worldCamera.CenterRoom(_editor.RoomNumber,_editor._doc.RoomGrid);RefreshWorldBounds();}});
                     }, id == _editor.RoomNumber,diagnosticName:$"room_map.{gx},{gy}.room_{id}");
-                    if (id > 0) Label(id.ToString("00"), new(x + col * cell, mapY + row * cell, cell - 2, cell - 2), cell < 16 ? 6 : cell < 22 ? 9 : 11, id == _editor.RoomNumber ? Gold : TextColor, centered: true);
+                    if (id > 0) Label(id.ToString("00"), bounds, cell < 16 ? 6 : cell < 22 ? 9 : 11, id == _editor.RoomNumber ? Gold : TextColor, centered: true);
                 }
-                if(!compactMap)DeleteRoomButton(new(x, mapY + cell * 8 + 10, width, 30));
-                int footerY=mapY+cell*8+(compactMap?8:51);
+                if(!compactMap)DeleteRoomButton(new(x, mapY + cellHeight * 8 + 10, width, 30));
+                int footerY=mapY+cellHeight*8+(compactMap?8:51);
                 Button("Copy", new(x, footerY, width / 2 - 4, 30), CopySelection, enabled: _selection != null);
                 Button("Paste", new(x + width / 2 + 4, footerY, width / 2 - 4, 30), ()=>Change(Paste), enabled: _clipboard != null);
                 if (compactMap && footerY + 70 <= rect.Bottom) DeleteRoomButton(new(x, footerY + 36, width, 30));
+                if (!compactMap) DrawStageMap(new Rectangle(rect.X, footerY + 40, rect.Width, rect.Bottom - footerY - 48));
             }
             private void DeleteRoomButton(Rectangle bounds)
             {
@@ -472,10 +482,11 @@ public partial class EditorScene
             {
                 var box = new RectangleRuntime { IsFilled = true, StrokeWidth = 0, FillColor = color }; Position(box, rect); _root!.AddChild(box);
             }
-            private void Label(string value, Rectangle rect, int size = 18, Color? color = null, bool centered = false)
+            private void Label(string value, Rectangle rect, int size = 18, Color? color = null, bool centered = false, bool outline = false)
             {
                 using var timing=Perf.Measure("ui.create_text",$"fontSize={size} characters={value.Length}");
                 var label = new TextRuntime { Text = value, FontFamily = "Fonts/NotoSansKR-Regular.ttf", FontSize = size*_uiScale, Color = color ?? TextColor, HorizontalAlignment = centered ? RenderingLibrary.Graphics.HorizontalAlignment.Center : RenderingLibrary.Graphics.HorizontalAlignment.Left, VerticalAlignment = RenderingLibrary.Graphics.VerticalAlignment.Center };
+                if (outline) label.OutlineThickness = _uiScale;
                 Position(label, rect); _root!.AddChild(label);
             }
             private void Button(string title, Rectangle rect, Action action, bool selected = false, bool enabled = true, Color? color = null, string? diagnosticName = null)

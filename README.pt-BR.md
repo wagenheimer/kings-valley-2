@@ -42,7 +42,7 @@ nem de BIOS de MSX. O patch da FRS que vem junto tem uma licença própria, não
 </p>
 
 Além das fases, há um **editor de fases** completo (exporta documentos `.kv2level` para compartilhar, sem nada da
-ROM dentro, e verifica a fase antes do teste, levando você direto a cada problema), três **slots de save** com miniatura, o **Sound Test** com a música do cartucho e o **quebra-cabeça
+ROM dentro, verifica a fase antes do teste levando você direto a cada problema, mostra um minimapa da fase e um navegador das fases do cartucho com miniaturas), três **slots de save** com miniatura, o **Sound Test** com a música do cartucho e o **quebra-cabeça
 5 × 5** do final. Teclado e gamepad são totalmente suportados; mouse e toque funcionam como um esquema de controle
 ainda em evolução: toque onde o Vick deve ir e ele encontra o caminho.
 

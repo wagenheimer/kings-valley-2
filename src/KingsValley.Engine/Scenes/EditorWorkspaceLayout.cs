@@ -36,7 +36,7 @@ public sealed record EditorWorkspaceLayout(Rectangle Left, Rectangle Right, Rect
         int maximum = Math.Max(1, Math.Min(canvas.Width / 256, canvas.Height / 192));
         int zoom = requestedZoom <= 0 ? maximum : Math.Clamp(requestedZoom, 1, maximum);
         var room = new Rectangle(canvas.Center.X - 128 * zoom, canvas.Center.Y - 96 * zoom, 256 * zoom, 192 * zoom);
-        return new(new(0, 104, left, height - 140), new(width - right, 104, right, Math.Min(600,height - 140)), canvas, room, zoom);
+        return new(new(0, 104, left, height - 140), new(width - right, 104, right, height - 140), canvas, room, zoom);
     }
     public Point? CellAt(Point point) => Room.Contains(point) ? new Point((point.X - Room.X) / Zoom / 8, (point.Y - Room.Y) / Zoom / 8) : null;
 }

@@ -128,3 +128,39 @@ public class StageDocumentTests
         Assert.Contains(doc.Items, i => i.Position == new StagePoint(1, 128, 128) && i.Kind == ItemKind.Knife);
     }
 }
+
+/// <summary>The schematic pictures behind the editor's stage map and stage browser.</summary>
+public class StageThumbnailTests
+{
+    [Fact]
+    public void LayoutCropsToUsedRoomsAndMarksObjects()
+    {
+        var stage = StageTestData.Stage(StageTestData.Json(new[] { StageTestData.Box(), StageTestData.Box() },
+            grid: "[[0,0,0,0,0,0,0,0],[0,0,1,0,0,0,0,0],[0,0,2,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]]"));
+
+        var image = StageThumbnail.Layout(stage);
+
+        Assert.Equal((32, 24 * 2 + 1), (image.Width, image.Height));
+        Assert.Equal(ThumbnailPixel.Wall, image.At(0, 0));
+        Assert.Equal(ThumbnailPixel.Empty, image.At(10, 10));
+        Assert.Equal(ThumbnailPixel.Outside, image.At(10, 24));            // gap between the two rooms
+        Assert.Equal(ThumbnailPixel.SoulStone, image.At(200 / 8, 160 / 8));
+        Assert.Equal(ThumbnailPixel.Player, image.At(64 / 8, 160 / 8));
+        Assert.Equal(ThumbnailPixel.ExitDoor, image.At(32 / 8, 144 / 8));
+        Assert.Equal(ThumbnailPixel.Wall, image.At(0, 25));                // second room starts after the gap
+    }
+
+    [Fact]
+    public void RoomMapPlacesEachRoomAtItsGridCell()
+    {
+        var stage = StageTestData.Stage(StageTestData.Json(new[] { StageTestData.Box() },
+            grid: "[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,1,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]]"));
+
+        var image = StageThumbnail.RoomMap(stage);
+
+        Assert.Equal((256, 192), (image.Width, image.Height));
+        Assert.Equal(ThumbnailPixel.Outside, image.At(0, 0));
+        Assert.Equal(ThumbnailPixel.Wall, image.At(3 * 32, 2 * 24));
+        Assert.Equal(ThumbnailPixel.Empty, image.At(3 * 32 + 10, 2 * 24 + 10));
+    }
+}

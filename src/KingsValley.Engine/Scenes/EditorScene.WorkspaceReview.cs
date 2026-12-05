@@ -83,7 +83,7 @@ public partial class EditorScene
             }
 
             private string Summary() =>
-                $"{_editor._doc.RoomCount} rooms · {_editor._doc.SoulStones.Count} stones · {_editor._doc.Coffins.Count} foes";
+                $"{Count(_editor._doc.RoomCount, "room")} · {Count(_editor._doc.SoulStones.Count, "stone")} · {Count(_editor._doc.Coffins.Count, "foe")}";
 
             private static readonly (string Keys, string Action)[] Shortcuts =
             {
