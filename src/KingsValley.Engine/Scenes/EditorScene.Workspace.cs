@@ -57,7 +57,6 @@ public partial class EditorScene
             private readonly Batcher _batcher;
             private ContainerRuntime? _root;
             private readonly List<(Rectangle Bounds, Action Action, RectangleRuntime Background, bool Selected, bool Enabled, Color Normal, string Name)> _buttons = new();
-            private readonly Dictionary<string, string> _toolNames = new();
             private EditorWorkspaceLayout _layout = null!;
             private Point _size;
             private int _uiScale = 1;
@@ -132,23 +131,12 @@ public partial class EditorScene
                 .Select(variant => AudioBootstrap.GraphicsRootForVariant(variant))
                 .Concat(new[] { Path.Combine(RomContent.ContentDirectory, "Rom"), Path.Combine(RomContent.ContentDirectory, "RomMsx1"), Path.Combine(RomContent.ContentDirectory, "RomContest") }).ToArray();
 
+            // Timings go to the automatic editor-performance log (see docs/en/LEVEL_EDITOR.md).
             public void Update()
             {
                 using var timing=Perf.Measure("editor.update_preview");
-                long started=System.Diagnostics.Stopwatch.GetTimestamp();
-                try { UpdateCore(); }
-                finally
-                {
-                    if (Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_PROFILE")=="1")
-                    {
-                        double elapsed=System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-                        _profileTotal+=elapsed;_profileMaximum=Math.Max(_profileMaximum,elapsed);
-                        if(++_profileFrames==120){Console.WriteLine($"[Editor performance] update/render avg={_profileTotal/120:F2}ms max={_profileMaximum:F2}ms rooms={_editor._roomTextures.Count}");_profileTotal=0;_profileMaximum=0;_profileFrames=0;}
-                    }
-                }
+                UpdateCore();
             }
-            private int _profileFrames;
-            private double _profileTotal,_profileMaximum;
             private readonly bool _rebuildProbe=Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_REBUILD_PROBE")=="1";
             private int _probeFrame;
             private void UpdateCore()
@@ -371,8 +359,8 @@ public partial class EditorScene
                     for(int i=0;i<options.Length;i++)
                     {
                         var option=options[i];var rect=new Rectangle(14,292+i*48,_layout.Left.Width-28,42);
-                        bool selected=!_editor._isEraser&&_editor._tool==4&&_editor._sub[4]==option.Sub;
-                        Button("",rect,()=>{_editor._isEraser=false;_editor._tool=4;_editor._sub[4]=option.Sub;_mode=1;_rebuild=true;},selected,diagnosticName:"tool."+option.Name);
+                        bool selected=!_editor._isEraser&&_editor._tool==EditorTool.Enemy&&_editor._sub[EditorTool.Enemy]==option.Sub;
+                        Button("",rect,()=>ChooseTool(option.Tool,option.Sub),selected,diagnosticName:"tool."+option.Name);
                         Icon(option.Icon,new(rect.X+5,rect.Y+5,32,32));
                         Label(option.Name,new(rect.X+44,rect.Y+4,rect.Width-50,34),13,selected?Gold:TextColor);
                     }
@@ -382,13 +370,13 @@ public partial class EditorScene
                 for (int i = 0; i < options.Length; i++)
                 {
                     var option = options[i]; var rect = new Rectangle(14 + i % 2 * (width + 10), 292 + i / 2 * step, width, step-6);
-                    bool selected = _editor._isEraser ? option.Tool == -1 : option.Tool == _editor._tool && (option.Sub < 0 || option.Sub == _editor._sub[option.Tool]);
-                    Button("", rect, ()=>{_editor._isEraser=option.Tool<0;if(option.Tool>=0){_editor._tool=option.Tool;if(option.Sub>=0)_editor._sub[option.Tool]=option.Sub;}_mode=1;_rebuild=true;}, selected,diagnosticName:"tool."+option.Name);
+                    bool selected = _editor._isEraser ? option.Tool == null : option.Tool == _editor._tool && (option.Sub < 0 || option.Sub == _editor._sub[_editor._tool]);
+                    Button("", rect, ()=>ChooseTool(option.Tool,option.Sub), selected,diagnosticName:"tool."+option.Name);
                     Icon(option.Icon, new(rect.X + rect.Width / 2 - 13, rect.Y + 4, 26, Math.Min(28,step-30)));
                     Label(option.Name, new(rect.X + 5, rect.Bottom - 25, rect.Width - 10, 22), 12, selected ? Gold : TextColor, centered:true);
                 }
             }
-            private (string Name, int Tool, int Sub, string Icon)[] Options()
+            private (string Name, EditorTool? Tool, int Sub, string Icon)[] Options()
             {
                 int p = _editor.Pyramid;
                 string solid = RomContent.Flavor == ArtFlavor.Msx1 ? $"wall_p{p}_0" : $"soft_p{p}_0";
@@ -396,18 +384,19 @@ public partial class EditorScene
                 return _category switch
                 {
                     // The MSX2 legacy atlas names invert solid and diggable blocks.
-                    0 => new[] { ("Solid wall",1,-1,solid), ("Soft block",0,-1,soft), ("Ladder",2,-1,$"ladder_p{p}"), ("Eraser",-1,-1,"") },
-                    1 => new[] { ("Player",3,-1,"vick_s0_00"), ("Exit door",8,-1,$"door_f0_p{p}"), ("Soul stone",7,-1,$"soulstone_p{p}") },
-                    2 => new[] { ("Mummy",4,0,EditorEnemySprite(EnemyKind.Mummy)), ("Gold mummy",4,1,EditorEnemySprite(EnemyKind.GoldMummy)), ("Guard",4,2,EditorEnemySprite(EnemyKind.Guard)), ("Rock",4,3,EditorEnemySprite(EnemyKind.Rock)) },
-                    3 => Enumerable.Range(0,6).Select(i=>(new[]{"Knife","Boomerang","Shovel","Pickaxe","Hammer","Drill"}[i],6,i,ItemSprite((ItemKind)(i+1)))).ToArray(),
-                    _ => new[] { ("Door L/R",5,0,$"door_stud_p{p}"), ("Door R/L",5,1,$"door_stud_p{p}"), ("Trap L/R",5,2,$"ladder_p{p}"), ("Trap R/L",5,3,$"ladder_p{p}"), ("Falling wall",5,4,$"wall_p{p}_0"), ("Floor trap",5,5,$"soft_p{p}_0"), ("Push block",5,6,$"movable_block_p{p}"), ("Temp. ladder",5,7,$"ladder_p{p}") }
+                    0 => new (string, EditorTool?, int, string)[] { ("Solid wall",EditorTool.Wall,-1,solid), ("Soft block",EditorTool.Soft,-1,soft), ("Ladder",EditorTool.Ladder,-1,$"ladder_p{p}"), ("Eraser",null,-1,"") },
+                    1 => new (string, EditorTool?, int, string)[] { ("Player",EditorTool.Player,-1,"vick_s0_00"), ("Exit door",EditorTool.ExitDoor,-1,$"door_f0_p{p}"), ("Soul stone",EditorTool.SoulStone,-1,$"soulstone_p{p}") },
+                    2 => new (string, EditorTool?, int, string)[] { ("Mummy",EditorTool.Enemy,0,EditorEnemySprite(EnemyKind.Mummy)), ("Gold mummy",EditorTool.Enemy,1,EditorEnemySprite(EnemyKind.GoldMummy)), ("Guard",EditorTool.Enemy,2,EditorEnemySprite(EnemyKind.Guard)), ("Rock",EditorTool.Enemy,3,EditorEnemySprite(EnemyKind.Rock)) },
+                    3 => Enumerable.Range(0,6).Select(i=>(new[]{"Knife","Boomerang","Shovel","Pickaxe","Hammer","Drill"}[i],(EditorTool?)EditorTool.Item,i,ItemSprite((ItemKind)(i+1)))).ToArray(),
+                    _ => new[] { "Door L/R", "Door R/L", "Trap L/R", "Trap R/L", "Falling wall", "Floor trap", "Push block", "Temp. ladder" }
+                        .Select((name,i)=>(name,(EditorTool?)EditorTool.Mechanism,i,new[]{$"door_stud_p{p}",$"door_stud_p{p}",$"ladder_p{p}",$"ladder_p{p}",$"wall_p{p}_0",$"soft_p{p}_0",$"movable_block_p{p}",$"ladder_p{p}"}[i])).ToArray()
                 };
             }
             private void DrawProperties(Rectangle rect)
             {
                 int x = rect.X + 18, width = rect.Width - 36;
                 SectionHeader("INSPECTOR",new(rect.X+7,rect.Y+7,rect.Width-14,28));
-                string toolName = _editor._isEraser ? "Eraser" : Options().FirstOrDefault(o => o.Tool == _editor._tool && (o.Sub < 0 || o.Sub == _editor._sub[o.Tool])).Name ?? Legend[_editor._tool];
+                string toolName = ToolName();
                 Frame(new(rect.X+14,rect.Y+43,rect.Width-28,34),new Color(42,39,29));
                 Label(toolName,new(x+8,rect.Y+45,width-16,30),17,Gold,centered:true);
                 SectionHeader("SETTINGS",new(rect.X+7,rect.Y+82,rect.Width-14,24));

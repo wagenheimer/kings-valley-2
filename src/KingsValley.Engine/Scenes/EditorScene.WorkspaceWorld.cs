@@ -42,7 +42,7 @@ public partial class EditorScene
             {
                 if(!_worldEditProbe||_probeTestLaunched||++_worldEditProbeUpdates!=120)return;
                 if(!_overview||_editor._rooms.Length<2)throw new InvalidOperationException("The full-stage edit probe requires full view and at least two rooms.");
-                string before=_editor.BuildJson();int roomBefore=_editor.RoomNumber,tool=_editor._tool,mode=_mode,brush=_brush;
+                string before=_editor.BuildJson();int roomBefore=_editor.RoomNumber,mode=_mode,brush=_brush;var tool=_editor._tool;
                 bool eraser=_editor._isEraser;var history=_state.History;string? savedBefore=_state.SavedJson;
                 try
                 {
@@ -52,7 +52,7 @@ public partial class EditorScene
                     if(index<0)throw new InvalidOperationException("The probe needs a common empty cell in rooms 1 and 2.");
                     var cell=new Point(index%32,index/32);
                     _state.SavedJson=before;_dirty=false;
-                    _state.History=new EditorHistory();_stroke=before;_painted.Clear();_editor._tool=1;_editor._isEraser=false;_mode=1;_brush=1;
+                    _state.History=new EditorHistory();_stroke=before;_painted.Clear();_editor._tool=EditorTool.Wall;_editor._isEraser=false;_mode=1;_brush=1;
                     _worldCamera.Fit(_layout.Canvas,_editor._stage.RoomGrid);RefreshWorldBounds();
                     foreach(int id in new[]{1,2})
                     {

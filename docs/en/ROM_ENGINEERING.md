@@ -308,22 +308,15 @@ Supporting routines: `edit_legend` (`E260`), `edit_help` (`0x7C0E`, prints the `
 `byte - 0x7C` (`0xE1` = `e`), while the legend/help streams decode with `byte - 0x80` (`0xE1` = `a`,
 `0xE6` = `f`). Digits are `0xD0..0xD9` = `0..9` in both.
 
-**Port status:** `EditorScene` (`KINGSVALLEY_START_SCENE=editor`) implements the legend UI (**Tab**
-opens it, ◄ ► moves, ▲ ▼ picks the **sub-type**, Space/Enter confirms), the paint cursor on the 32×24
-room and the ROM's terrain kinds (empty, diggable, wall, ladder). Placement covers every entry:
-`floor1`/`floor2`/`ladder` (terrain), `player` (start), `enemy` (slouman/flouman → coffins;
-pyoncy/rock roll → `E600` types 2/3), `trap` (door1/door2 lr/rl → rotating door phase 0/3, wall,
-floor, stone, ladder), `tool weapon` (knife/boomerang/scoop/pick/hammer/drill → items), `soul stone`
-(toggle) and `exit door`; `save` writes `editor_stage_01.json` as an edit of the *original* document
-(so the extraction schema survives) and **re-parses it with `StageLoader.Parse`** as a self-check;
-`end` returns to the menu, and **P** is the **play-test** — the edited stage goes straight into
-`GameScene` through `GameNavigation.StageOverride` (no disk round trip). Room switching is **Q/E**, erase
-is **X**, and **M** opens the **room map** — now drawn as the **6×6** grid of `E788` exactly as
-`edit_legend` does (the port's 8×8 `RoomGrid` is a superset; official stages only fill the first 6×6;
-◄ ► ▲ ▼ picks a room, Space enters it).
-`KINGSVALLEY_EDITOR_SAVE=1` / `_LEGEND=1` / `_TOOL=n` / `_MAP=1` / `_PLAY=1` / `_STAGE=n` drive the
-editor headlessly for captures. With the map in, the editor covers the ROM's full legend and every
-placement type.
+**Port status:** the port's editor (`EditorScene`, [LEVEL_EDITOR.md](LEVEL_EDITOR.md)) is a desktop
+workspace rather than a copy of the ROM's cursor-and-legend UI, but its tools map one-to-one onto the legend:
+`floor1`/`floor2`/`ladder` (terrain), `player` (start), `enemy` (slouman/flouman → coffins; pyoncy/rock roll
+→ guard and rock coffins), `trap` (door lr/rl and trap lr/rl → rotating door phase 0/3 and type-2 mechanism,
+wall, floor, stone, temporary ladder), `tool weapon` (knife/boomerang/scoop/pick/hammer/drill → items),
+`soul stone` and `exit door`. `save` and `end` became the workspace's file commands and Back. The
+play-test sends the edited stage straight into `GameScene` through `GameNavigation.StageOverride` (no disk
+round trip). The first port of the ROM-style keyboard editor (Tab legend, Q/E rooms, M map) was removed
+in December 2026; it had been unreachable since the workspace replaced it.
 
 ---
 

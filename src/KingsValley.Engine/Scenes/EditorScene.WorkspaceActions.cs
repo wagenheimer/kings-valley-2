@@ -134,7 +134,7 @@ public partial class EditorScene
                 }
                 if (Pressed(Keys.Escape)) { Guard(()=>{DeleteRecovery();GameNavigation.GoTo(GameSceneId.MainMenu);}); return; }
                 if (Pressed(Keys.F5) || Pressed(Keys.P)) { Test(); return; }
-                if (Pressed(Keys.B)) { _mode=1;_rebuild=true; }
+                if (Pressed(Keys.B)) { _editor._isEraser=false;_mode=1;_rebuild=true; }
                 if (Pressed(Keys.F)) { _mode=2;_rebuild=true; }
                 if (Pressed(Keys.V)) { _mode=0;_rebuild=true; }
                 if (Pressed(Keys.E)) { _editor._isEraser=true;_mode=1;_rebuild=true; }
@@ -179,36 +179,65 @@ public partial class EditorScene
                 if(_mode==2&&_painted.Count==1)Fill(cell,erase);
                 else if(_mode!=2)Paint(cell,erase);
             }
+            /// <summary>Selects the tool and settings of the object drawn under <paramref name="cell"/>.</summary>
             private void PickObject(Point cell)
             {
-                int room=_editor.RoomNumber,x=cell.X*8,y=cell.Y*8;
-                var coffin=_editor._coffins.LastOrDefault(c=>c.Position.Room==room&&new Rectangle(c.Position.X,c.Position.Y-8,16,24).Contains(x,y));
-                var item=_editor._items.LastOrDefault(i=>i.Position.Room==room&&new Rectangle(i.Position.X,i.Position.Y,16,16).Contains(x,y));
-                var mechanism=_editor._mechs.LastOrDefault(m=>m.Position.Room==room&&new Rectangle(m.Position.X,m.Position.Y,Math.Max(1,m.WidthCells)*8,Math.Max(1,m.HeightCells)*8).Contains(x,y));
-                if(coffin!=null){_category=2;_editor._tool=4;_editor._sub[4]=(int)coffin.Kind-1;_enemyLevel=coffin.Level;}
-                else if(item!=null){_category=3;_editor._tool=6;_editor._sub[6]=(int)item.Kind-1;}
+                int room=_editor.RoomNumber;
+                bool Hit(PixelRect area)=>area.OverlapsCell(cell.X,cell.Y);
+                var coffin=_editor._coffins.LastOrDefault(c=>c.Position.Room==room&&Hit(StageFootprints.Coffin(c)));
+                var item=_editor._items.LastOrDefault(i=>i.Position.Room==room&&Hit(StageFootprints.Item(i)));
+                var mechanism=_editor._mechs.LastOrDefault(m=>m.Position.Room==room&&Hit(StageFootprints.Mechanism(m)));
+                if(coffin!=null){_category=2;ChooseTool(EditorTool.Enemy,(int)coffin.Kind-1);_enemyLevel=coffin.Level;}
+                else if(item!=null){_category=3;ChooseTool(EditorTool.Item,(int)item.Kind-1);}
                 else if(mechanism!=null)
                 {
-                    _category=4;_editor._tool=5;_mechanismHeight=Math.Max(1,mechanism.HeightCells);
-                    _editor._sub[5]=mechanism.Kind==MechanismKind.RotatingDoor?(mechanism.InitialPhase==3?1:0):mechanism.Kind==MechanismKind.Unknown2?(mechanism.Direction==1?3:2):mechanism.Kind==MechanismKind.FallingWall?4:mechanism.Kind==MechanismKind.Unknown4?5:6;
+                    _category=4;_mechanismHeight=Math.Max(1,mechanism.HeightCells);
+                    ChooseTool(EditorTool.Mechanism,mechanism.Kind switch
+                    {
+                        MechanismKind.RotatingDoor=>mechanism.InitialPhase==3?1:0,
+                        MechanismKind.Unknown2=>mechanism.Direction==1?3:2,
+                        MechanismKind.FallingWall=>4,
+                        MechanismKind.Unknown4=>5,
+                        _=>6,
+                    });
                 }
-                else if(_editor._stones.Any(s=>s.Room==room&&new Rectangle(s.X,s.Y,16,16).Contains(x,y))){_category=1;_editor._tool=7;}
-                else if(_editor._startRoom==room&&new Rectangle(_editor._startX,_editor._startY-8,16,32).Contains(x,y)){_category=1;_editor._tool=3;}
-                else if(_editor._exitRoom==room&&new Rectangle(_editor._exitX,_editor._exitY,32,32).Contains(x,y)){_category=1;_editor._tool=8;}
-                else {_category=0;_editor._tool=_editor.Cells[cell.Y*32+cell.X] switch{TerrainKind.Soft=>0,TerrainKind.Ladder=>2,_=>1};}
-                _editor._isEraser=false;_rebuild=true;
+                else if(_editor._stones.Any(s=>s.Room==room&&Hit(StageFootprints.SoulStone(s)))){_category=1;ChooseTool(EditorTool.SoulStone);}
+                else if(_editor._startRoom==room&&Hit(StageFootprints.PlayerStart(new(room,_editor._startX,_editor._startY)))){_category=1;ChooseTool(EditorTool.Player);}
+                else if(_editor._exitRoom==room&&Hit(StageFootprints.ExitDoor(_editor._stage.ExitDoor with{Position=new(room,_editor._exitX,_editor._exitY)}))){_category=1;ChooseTool(EditorTool.ExitDoor);}
+                else {_category=0;ChooseTool(_editor.Cells[cell.Y*32+cell.X] switch{TerrainKind.Soft=>EditorTool.Soft,TerrainKind.Ladder=>EditorTool.Ladder,_=>EditorTool.Wall});}
+                _mode=0;
             }
+            /// <summary>Activates <paramref name="tool"/> (null = eraser) with an optional subtype, in Brush mode.</summary>
+            private void ChooseTool(EditorTool? tool,int sub=-1)
+            {
+                _editor._isEraser=tool==null;
+                if(tool is {} chosen){_editor._tool=chosen;if(sub>=0)_editor._sub[chosen]=sub;}
+                _mode=1;_rebuild=true;
+            }
+            private string ToolName()
+            {
+                if(_editor._isEraser)return "Eraser";
+                var tool=_editor._tool;
+                var option=Options().FirstOrDefault(o=>o.Tool==tool&&(o.Sub<0||o.Sub==_editor._sub[tool]));
+                return option.Name??tool switch{EditorTool.SoulStone=>"Soul stone",EditorTool.ExitDoor=>"Exit door",_=>tool.ToString()};
+            }
+            private static TerrainKind TerrainFor(EditorTool tool)=>tool switch
+            {
+                EditorTool.Soft=>TerrainKind.Soft,
+                EditorTool.Ladder=>TerrainKind.Ladder,
+                _=>TerrainKind.Wall,
+            };
+            private static bool IsTerrain(EditorTool tool)=>tool is EditorTool.Soft or EditorTool.Wall or EditorTool.Ladder;
             private void Paint(Point cell, bool erase)
             {
-                _editor._cx=cell.X;_editor._cy=cell.Y;
                 if (erase)
                 {
                     for(int y=cell.Y;y<Math.Min(24,cell.Y+_brush);y++) for(int x=cell.X;x<Math.Min(32,cell.X+_brush);x++) _editor.EraseAt(x,y);
                 }
-                else if (_editor._tool is 0 or 1 or 2)
+                else if (IsTerrain(_editor._tool))
                 {
-                    TerrainKind kind = _editor._tool == 0 ? TerrainKind.Soft : _editor._tool == 1 ? TerrainKind.Wall : TerrainKind.Ladder;
-                    int width = _editor._tool == 2 ? 2 : _brush;
+                    TerrainKind kind = TerrainFor(_editor._tool);
+                    int width = _editor._tool == EditorTool.Ladder ? 2 : _brush;
                     for(int y=cell.Y;y<Math.Min(24,cell.Y+_brush);y++) for(int x=cell.X;x<Math.Min(32,cell.X+width);x++) _editor.Cells[y*32+x]=kind;
                     _editor.UpdateRoomTexture(_editor.RoomNumber);
                 }
@@ -217,19 +246,20 @@ public partial class EditorScene
                     int x = Math.Min(cell.X,30)*8, y = Math.Min(cell.Y,22)*8, room = _editor.RoomNumber;
                     switch (_editor._tool)
                     {
-                        case 3: _editor._startRoom=room;_editor._startX=x;_editor._startY=Math.Clamp(y,8,168);break;
-                        case 8: _editor._exitRoom=room;_editor._exitX=Math.Min(x,224);_editor._exitY=Math.Min(y,160);break;
-                        case 7:
-                            if (_editor._stones.Count >= 16) { _status="A level can contain at most 16 soul stones.";break; }
-                            _editor._stones.RemoveAll(p=>p.Room==room&&p.X==x&&p.Y==y);_editor._stones.Add(new(room,x,y));break;
-                        case 6:
+                        case EditorTool.Player: _editor._startRoom=room;_editor._startX=x;_editor._startY=Math.Clamp(y,8,168);break;
+                        case EditorTool.ExitDoor: _editor._exitRoom=room;_editor._exitX=Math.Min(x,224);_editor._exitY=Math.Min(y,160);break;
+                        case EditorTool.SoulStone:
+                            _editor._stones.RemoveAll(p=>p.Room==room&&p.X==x&&p.Y==y);
+                            if (_editor._stones.Count >= LevelValidator.MaximumSoulStones) { _status=$"A level can contain at most {LevelValidator.MaximumSoulStones} soul stones.";break; }
+                            _editor._stones.Add(new(room,x,y));break;
+                        case EditorTool.Item:
                             _editor._items.RemoveAll(p=>p.Position.Room==room&&p.Position.X==x&&p.Position.Y==y);
-                            _editor._items.Add(new((ItemKind)(_editor._sub[6]+1),new(room,x,y)));break;
-                        case 4:
+                            _editor._items.Add(new((ItemKind)(_editor._sub[EditorTool.Item]+1),new(room,x,y)));break;
+                        case EditorTool.Enemy:
                             y=Math.Clamp(y,8,168);
                             _editor._coffins.RemoveAll(p=>p.Position.Room==room&&p.Position.X==x&&p.Position.Y==y);
-                            _editor._coffins.Add(new(new(room,x,y),new[]{EnemyKind.Mummy,EnemyKind.GoldMummy,EnemyKind.Guard,EnemyKind.Rock}[_editor._sub[4]],_enemyLevel));break;
-                        case 5: PlaceMechanism(cell);break;
+                            _editor._coffins.Add(new(new(room,x,y),new[]{EnemyKind.Mummy,EnemyKind.GoldMummy,EnemyKind.Guard,EnemyKind.Rock}[_editor._sub[EditorTool.Enemy]],_enemyLevel));break;
+                        case EditorTool.Mechanism: PlaceMechanism(cell);break;
                     }
                     _editor.UpdateRoomTexture(room);
                 }
@@ -237,8 +267,8 @@ public partial class EditorScene
             }
             private void Fill(Point cell, bool erase)
             {
-                if (!erase && _editor._tool > 2) { _status="Fill is available for terrain. Choose a terrain tile.";_rebuild=true;return; }
-                TerrainKind from=_editor.Cells[cell.Y*32+cell.X], to=erase?TerrainKind.Empty:_editor._tool==0?TerrainKind.Soft:_editor._tool==1?TerrainKind.Wall:TerrainKind.Ladder;
+                if (!erase && !IsTerrain(_editor._tool)) { _status="Fill is available for terrain. Choose a terrain tile.";_rebuild=true;return; }
+                TerrainKind from=_editor.Cells[cell.Y*32+cell.X], to=erase?TerrainKind.Empty:TerrainFor(_editor._tool);
                 if(from==to)return;
                 var pending=new Queue<Point>();pending.Enqueue(cell);
                 while(pending.TryDequeue(out var current))
@@ -251,7 +281,7 @@ public partial class EditorScene
             }
             private void PlaceMechanism(Point cell)
             {
-                int sub=_editor._sub[5],room=_editor.RoomNumber;
+                int sub=_editor._sub[EditorTool.Mechanism],room=_editor.RoomNumber;
                 if(sub==7)
                 {
                     int col=Math.Min(cell.X,30),row=Math.Min(cell.Y,24-_mechanismHeight);
@@ -267,7 +297,10 @@ public partial class EditorScene
                 int height=kind==MechanismKind.FallingWall?_mechanismHeight:kind is MechanismKind.Unknown2 or MechanismKind.MovableBlock?2:1;
                 int x=Math.Min(cell.X,32-width)*8,y=Math.Min(cell.Y,24-height)*8;
                 _editor._mechs.RemoveAll(m=>m.Position.Room==room&&m.Position.X==x&&m.Position.Y==y);
-                _editor._mechs.Add(new(kind,new(room,x,y),width,height,sub==1?3:0,sub==3?1:0));
+                var mechanism=new MechanismDefinition(kind,new(room,x,y),width,height,sub==1?3:0,sub==3?1:0);
+                _editor._mechs.Add(mechanism);
+                // Match what the loader does at Test time, so the canvas shows the same solid cells.
+                foreach(var (column,row) in StageFootprints.MechanismWallCells(mechanism))_editor.Cells[row*32+column]=TerrainKind.Wall;
             }
             private void CopySelection()
             {
@@ -283,7 +316,7 @@ public partial class EditorScene
                 for(int y=0;y<clip.Cells.Height&&_pasteAt.Y+y<24;y++)
                 {
                     char[] line=rows[_pasteAt.Y+y]!.GetValue<string>().ToCharArray();
-                    for(int x=0;x<clip.Cells.Width&&_pasteAt.X+x<32;x++)line[_pasteAt.X+x]=RowChar(source.Rooms[clip.Room-1].Cells[(clip.Cells.Y+y)*32+clip.Cells.X+x]);
+                    for(int x=0;x<clip.Cells.Width&&_pasteAt.X+x<32;x++)line[_pasteAt.X+x]=StageJsonWriter.RowChar(source.Rooms[clip.Room-1].Cells[(clip.Cells.Y+y)*32+clip.Cells.X+x]);
                     rows[_pasteAt.Y+y]=new string(line);
                 }
                 var src=JsonNode.Parse(clip.Json)!;
