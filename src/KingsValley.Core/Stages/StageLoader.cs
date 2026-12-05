@@ -61,29 +61,9 @@ public static class StageLoader
             if (!mech.IsSolid || mech.Position.Room < 1 || mech.Position.Room > rooms.Count)
                 continue;
             var room = rooms[mech.Position.Room - 1];
-            int c0 = mech.Position.X >> 3, r0 = mech.Position.Y >> 3;
-            if (mech.Kind == MechanismKind.Unknown2)
-            {
-                // In the ROM (63CC..63DA), type 2 only occupies 1 column of wall:
-                // if Direction == 0: left column (c0)
-                // if Direction == 1: right column (c0 + 1)
-                int col = mech.Direction == 1 ? c0 + 1 : c0;
-                for (int r = r0; r < r0 + mech.HeightCells; r++)
-                {
-                    if (r >= 0 && r < GameConstants.RoomRows && col >= 0 && col < GameConstants.RoomColumns)
-                        room.Cells[r * GameConstants.RoomColumns + col] = TerrainKind.Wall;
-                }
-            }
-            else
-            {
-                for (int r = r0; r < r0 + mech.HeightCells; r++)
-                    for (int c = c0; c < c0 + mech.WidthCells; c++)
-                    {
-                        if (r < 0 || r >= GameConstants.RoomRows || c < 0 || c >= GameConstants.RoomColumns)
-                            continue;
-                        room.Cells[r * GameConstants.RoomColumns + c] = TerrainKind.Wall;
-                    }
-            }
+            // In the ROM (63CC..63DA), type 2 only occupies the column chosen by its direction.
+            foreach (var (column, row) in StageFootprints.MechanismWallCells(mech))
+                room.Cells[row * GameConstants.RoomColumns + column] = TerrainKind.Wall;
         }
 
         return new StageDefinition
