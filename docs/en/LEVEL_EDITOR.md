@@ -18,7 +18,9 @@ Room textures are created on demand and reused. Editing several cells in one upd
 
 Choose **From Game**, select an installed cartridge, then select a stage. Validated extractions provide **MSX1 / Original** (60 stages), **MSX2 / Original** (60 stages), and **MSX2 / Contest** (20 stages). A source appears only when its extraction is available. Loading a stage creates an editable copy and selects that cartridge's graphics. It never writes into the extracted game stages.
 
-Use **New** for an empty room. Select an existing cell in the right-hand room map to visit it, or an empty cell to add a room. The map supports up to 64 rooms.
+Use **New** for an empty room. Select an existing cell in the right-hand room map to visit it, or an empty cell to add a room. The map supports up to 64 rooms. **PageUp** and **PageDown** step through the rooms by number.
+
+**Delete room** in the Inspector removes the current room after confirmation. Its terrain, objects and ladders go with it, later rooms are renumbered, and Vick's start or the exit door move to room 01 if they were in the deleted room. **Undo** restores it. A level always keeps at least one room.
 
 ## Paint and configure
 
@@ -29,6 +31,8 @@ The left palette groups **Terrain**, **Objects**, **Enemies**, **Tools**, and **
 **Inspector → Settings → Pyramid** selects one of the six native pyramid themes. It changes the room's mural, terrain and palette using the active cartridge's extracted graphics. A stage has one theme shared by its rooms. A loaded game template retains its original theme. MSX1 and MSX2 artwork remain separate. On narrow windows, use the **Properties** button to open the panel.
 
 Properties also contains brush size, music, enemy level and mechanism height where applicable. Preview changes before testing the stage. **Undo** groups a paint stroke into one action; making a new edit after Undo clears Redo.
+
+The **Eraser** (and the right mouse button) removes any object whose drawn sprite covers the cell, not only the one anchored there. Erasing a rotating door or another solid mechanism also clears the wall cells it occupies. The Inspector shows how many rooms, soul stones and enemies the level has.
 
 The editor and play-test advance native background animation: MSX2 palette cycles and MSX1 eye/torch color streams. Backgrounds include complete static decorations, with edited terrain drawn over them. The original theme retains the source stage's decoration placement. Switching theme uses the selected pyramid's first native stage composition, restricted to matching room numbers; unsupported decoration kinds are never transplanted across themes. New rooms without a native placement use the repeating mural only. Contest keeps its own cartridge composition.
 
@@ -42,9 +46,24 @@ MSX1 graphics profile revision 4 reloads the cartridge's theme/common pattern ta
 
 The editor asks before discarding unsaved changes when replacing a document or leaving through Back. A recovery document is written every 15 seconds while changes are pending; the next editor session offers to restore it. Closing the operating-system window relies on this periodic recovery, so use Save before closing.
 
+## Check the level
+
+Choose **Check** or press **F7** to look for problems. Each press selects the next one, switches to its room and outlines it in red; the status bar explains it, for example "Error 1/2, room 03: Vick starts inside a wall or block."
+
+| Severity | Check |
+| --- | --- |
+| Error | No soul stones (the exit door would never open) |
+| Error | More than 16 soul stones |
+| Error | Vick starts inside a wall or block |
+| Warning | A soul stone or item buried in terrain |
+| Warning | Two soul stones, items or enemies at the same position |
+| Warning | A room that does not touch any other room on the room map |
+
+The rules are conservative: every original stage of the three cartridges passes them. Editing the level clears the outline.
+
 ## Test and return
 
-Choose **Test** or press **F5** to play the current edited map. Press **Escape** or **F5** during the test to return with the document, undo history, view mode, zoom and camera position retained. The preview and test assemble rooms from native assets, including newly added rooms.
+Choose **Test** or press **F5** to play the current edited map. If Check finds an error, Test asks first: **Show problem** jumps to it, **Test anyway** starts the level as it is. Press **Escape** or **F5** during the test to return with the document, undo history, view mode, zoom and camera position retained. The preview and test assemble rooms from native assets, including newly added rooms.
 
 | Shortcut | Action |
 | --- | --- |
@@ -53,11 +72,17 @@ Choose **Test** or press **F5** to play the current edited map. Press **Escape**
 | Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z | Undo / Redo |
 | Ctrl+C / Ctrl+V | Copy / Paste selection |
 | B / F / V / E | Brush / Fill / Select / Eraser |
+| Delete | Erase the selection |
+| Right mouse button | Erase while held |
 | G | Toggle grid |
+| PageUp / PageDown | Previous / next room |
+| F7 | Check the level, next problem |
+| F1 | Shortcut reference (also the **Keys** button) |
 | Mouse wheel | Zoom around the pointer in Full stage |
 | Space + drag / middle-button drag | Pan in Full stage |
 | Zoom value / Fit | Frame the entire stage |
-| F5 or P | Test |
+| F5 or P | Test (asks first if Check finds an error) |
+| F11 | Switch MSX1 / MSX2 graphics |
 | Escape | Back, close the current dialog, or return from test |
 
 ## Development diagnostics
@@ -70,4 +95,6 @@ For a controlled warm-cache check, `KINGSVALLEY_EDITOR_REBUILD_PROBE=1` rebuilds
 
 `KINGSVALLEY_EDITOR_WORLD_EDIT_PROBE=1`, with full-stage view and a two-room-or-larger template, checks unsaved-change protection during an active stroke, a cross-room stroke, one-step Undo/Redo, anchored zoom, panning and a Test/return cycle. It restores the original room data and history after its edits. Use an isolated `KINGSVALLEY_USER_DATA` directory for this integration check, which also exercises recovery saving. Successful checks emit `full_stage_edit_pass`, `full_stage_camera_pass` and `full_stage_return_pass` events. It is disabled in normal sessions.
 
-`KINGSVALLEY_START_SCENE=editor` opens the workspace directly. `KINGSVALLEY_EDITOR_DIALOG=templates`, `slots`, or `properties` opens a specific panel. `KINGSVALLEY_EDITOR_TEMPLATE_VARIANT=msx1`, `msx2`, or `msx2-contest` selects a source; combine it with `KINGSVALLEY_EDITOR_TEMPLATE_STAGE` to load a stage through the same template-loading path as the UI. `KINGSVALLEY_USER_DATA` redirects application preferences and custom levels for isolated tests. These overrides do not modify the normal user data directory.
+`KINGSVALLEY_EDITOR_REVIEW_PROBE=1` needs a loaded template with two or more rooms and no problems. It deletes the current room and undoes it, removes the soul stones, confirms that Test is refused and that Check outlines the missing stones, then leaves that state on screen for a screenshot. It emits `review_delete_room_pass` and `review_check_pass`. Use an isolated `KINGSVALLEY_USER_DATA` directory.
+
+`KINGSVALLEY_START_SCENE=editor` opens the workspace directly. `KINGSVALLEY_EDITOR_DIALOG=templates`, `slots`, `properties` or `help` opens a specific panel. `KINGSVALLEY_EDITOR_TEMPLATE_VARIANT=msx1`, `msx2`, or `msx2-contest` selects a source; combine it with `KINGSVALLEY_EDITOR_TEMPLATE_STAGE` to load a stage through the same template-loading path as the UI. `KINGSVALLEY_USER_DATA` redirects application preferences and custom levels for isolated tests. These overrides do not modify the normal user data directory.
