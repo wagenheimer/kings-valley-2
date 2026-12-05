@@ -84,6 +84,7 @@ public class FirstRunScene : SceneBase
         private bool _cancelRequested;
         private Vector2 _lastMouse=new(-10000,-10000);
         private string? _pickedRom;
+        private System.Threading.Tasks.Task<string?>? _browseTask;
         public bool HasDialog=>_dialog!=null;
         private sealed record SetupDialog(string Title,string Message,string Primary,Action? Action,string? Secondary);
         private bool CanExtract=>_selectedRom>=0 && _selectedRom<_scannedRoms.Count && _scannedRoms[_selectedRom].IsSupported;
@@ -154,7 +155,21 @@ public class FirstRunScene : SceneBase
 
         void IUpdatable.Update()
         {
+            // A failing action (an unreadable folder or file, a broken earlier extraction) must not close the
+            // game: log it and tell the player instead.
+            try { UpdateSetup(); }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[FirstRun] action failed: {ex}");
+                _browseTask = null;
+                ShowDialog("SOMETHING WENT WRONG", ex.Message + " The details are in kingsvalley2.log.");
+            }
+        }
+
+        private void UpdateSetup()
+        {
             if(UI.SystemMenu.IsOpen)return;
+            if(_browseTask!=null){FinishBrowse();return;}
             if(!_isExtracting && AudioBootstrap.IsRunning){_isExtracting=true;_lastExtractionSucceeded=false;}
             if(_noticeTimer>0)_noticeTimer-=Nez.Time.DeltaTime;
             if(_isExtracting)
@@ -355,6 +370,7 @@ public class FirstRunScene : SceneBase
 
         private void ActivateButton(int index)
         {
+            Console.WriteLine($"[FirstRun] button: {FirstRunLayout.ButtonLabels.ElementAtOrDefault(index) ?? index.ToString()}");
             switch (index)
             {
                 case 0: ActionSelectRom(); break;
@@ -380,7 +396,19 @@ public class FirstRunScene : SceneBase
                 return;
             }
 
-            string? path = Platform.RomPicker.Pick();
+            Console.WriteLine("[FirstRun] opening the file dialog");
+            _browseTask = Platform.RomPicker.PickAsync();
+            SetNotice("CHOOSE THE CARTRIDGE IN THE FILE WINDOW.", 6f);
+        }
+
+        /// <summary>Waits for the file dialog, which runs beside the game, then selects what was chosen.</summary>
+        private void FinishBrowse()
+        {
+            if (_browseTask == null || !_browseTask.IsCompleted)
+                return;
+
+            string? path = _browseTask.IsCompletedSuccessfully ? _browseTask.Result : null;
+            _browseTask = null;
             if (string.IsNullOrWhiteSpace(path))
             {
                 SetNotice("ROM SELECTION CANCELLED.", 4f);
@@ -504,7 +532,7 @@ public class FirstRunScene : SceneBase
             MsxScreen.Fill(batcher, new Rectangle(panel.X, panel.Y, 2, panel.Height), BorderColor);
             MsxScreen.Fill(batcher, new Rectangle(panel.Right - 2, panel.Y, 2, panel.Height), BorderColor);
 
-            MsxScreen.Text(batcher,FirstRunLayout.HeaderTitle,(256-FirstRunLayout.HeaderTitle.Length*8)/2,FirstRunLayout.Header.Y,TitleColor);
+            MsxScreen.ApplicationText(batcher,FirstRunLayout.HeaderTitle,(256-FirstRunLayout.HeaderTitle.Length*8)/2,FirstRunLayout.Header.Y,TitleColor);
 
             RenderNotice(batcher);
             RenderStatusBox(batcher);
@@ -731,7 +759,7 @@ public class FirstRunScene : SceneBase
             MsxScreen.Fill(batcher,new Rectangle(0,0,256,212),new Color(0,0,0,210));
             var box=FirstRunLayout.Dialog;
             DrawBox(batcher,box,new Color(12,24,72),TitleColor);
-            MsxScreen.Text(batcher,_dialog.Title,128-_dialog.Title.Length*4,box.Y+10,TitleColor);
+            MsxScreen.ApplicationText(batcher,_dialog.Title,128-_dialog.Title.Length*4,box.Y+10,TitleColor);
             DrawWrapped(batcher,_dialog.Message,FirstRunLayout.DialogBody,FirstRunLayout.DialogBody.Y,Color.White,9,8,false);
             void Button(LayoutRect rectangle,string label,bool focused)
             {

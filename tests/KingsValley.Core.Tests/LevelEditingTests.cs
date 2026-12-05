@@ -6,6 +6,7 @@ using KingsValley.Engine.Scenes;
 namespace KingsValley.Core.Tests;
 
 /// <summary>Editor document logic that does not need a window: serialization, footprints, room removal, validation.</summary>
+[Collection(Msx1ExtractionTestCollection.Name)]
 public class LevelEditingTests
 {
     private static StageDefinition TwoRooms(string stones = "[{\"room\":1,\"y\":160,\"x\":200}]", string player = "{\"room\":1,\"y\":160,\"x\":64}",

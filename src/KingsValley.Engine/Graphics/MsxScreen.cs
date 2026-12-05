@@ -403,6 +403,22 @@ public static class MsxScreen
         }
     }
 
+    /// <summary>
+    /// 8x8 text drawn only with the application's own font, never with glyphs from the extracted atlas.
+    /// Setup screens use it: before a complete extraction the atlas can be missing, stale or partial,
+    /// and a partial atlas drew its glyphs as solid black boxes.
+    /// </summary>
+    public static void ApplicationText(Batcher batcher, string text, float x, float y, Color? color = null)
+    {
+        var tint = color ?? Color.White;
+        foreach (char character in text.ToUpperInvariant())
+        {
+            if (character != ' ')
+                DrawFallbackChar(batcher, character, x, y, tint);
+            x += CharSize;
+        }
+    }
+
     /// <summary>Text in the game font (A-Z, 0-9 and space). Falls back to procedural glyphs if the atlas is absent.</summary>
     public static void Text(Batcher batcher, string text, float x, float y, Color? color = null)
     {

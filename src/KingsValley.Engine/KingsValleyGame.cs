@@ -87,6 +87,34 @@ public class KingsValleyGame : Nez.Core
         return (GameConstants.DefaultWindowWidth, GameConstants.DefaultWindowHeight);
     }
 
+    /// <summary>
+    /// The 4x window (1024x848) is taller than many notebook screens: without <c>KINGSVALLEY_WINDOW</c>
+    /// the game starts at most 80% of the screen. The display is read here, after the base constructor
+    /// has started SDL; the device is created later with this back buffer size.
+    /// </summary>
+    private static void FitWindowToScreen()
+    {
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(WindowSizeVariable)))
+            return;
+
+        var graphics = Nez.Screen.GraphicsDeviceManager;
+        if (graphics == null)
+            return;
+
+        try
+        {
+            var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+            var (width, height) = WindowSizing.InitialSize(display.Width, display.Height);
+            graphics.PreferredBackBufferWidth = width;
+            graphics.PreferredBackBufferHeight = height;
+            Console.WriteLine($"[Video] screen {display.Width}x{display.Height} -> starting window {width}x{height}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[Video] cannot read the screen size; keeping the default window: {ex.Message}");
+        }
+    }
+
     // A scripted editor demo also runs unattended: it never waits for focus.
     private static bool IsBackgroundCapture =>
         Diagnostics.EditorDemo.Active ||
@@ -101,6 +129,7 @@ public class KingsValleyGame : Nez.Core
         contentDirectory: "Content")
     {
         Window.AllowUserResizing = true;
+        FitWindowToScreen();
         // Explicit unattended capture keeps advancing when another application has focus.
         if (IsBackgroundCapture)
             Nez.Core.PauseOnFocusLost = false;

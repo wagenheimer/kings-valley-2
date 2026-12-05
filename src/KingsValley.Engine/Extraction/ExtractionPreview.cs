@@ -598,20 +598,7 @@ public static class ExtractionPreview
         }
     }
 
-    private static void TryOpen(string path)
-    {
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path)
-            {
-                UseShellExecute = true,
-            });
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[ExtractionPreview] could not open the report: {ex.Message}");
-        }
-    }
+    private static void TryOpen(string path) => KingsValley.Engine.Platform.ShellLauncher.Open(path);
 
     // ── HTML ────────────────────────────────────────────────────────────────────────────
 

@@ -115,21 +115,7 @@ public static class RomFolderManager
             ? DefaultRomsDirectory
             : AppDomain.CurrentDomain.BaseDirectory;
 
-        try
-        {
-            // ArgumentList keeps paths with spaces (e.g. "Library/Application Support")
-            // as a single argument. Passing a raw arguments string made macOS `open`
-            // split it and print "The files ... do not exist." forever.
-            var startInfo = new ProcessStartInfo(folderToOpen) { UseShellExecute = true };
-            Process.Start(startInfo);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"[RomFolderManager] Cannot open file manager: {ex.Message}");
-        }
-
-        return false;
+        return KingsValley.Engine.Platform.ShellLauncher.Open(folderToOpen);
     }
 
     /// <summary>

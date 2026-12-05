@@ -9,18 +9,41 @@ using Microsoft.Xna.Framework;
 // the game (video diagnostics, full screen, HUD, etc.) would be lost. We mirror the output to a file
 // next to the executable — running through `dotnet run` it still shows in the terminal too.
 TextWriter? logFile = null;
-try
+// Next to the executable first; when that folder is read-only (Program Files, a protected download
+// folder), %LOCALAPPDATA%\KingsValley instead, so a player can always send the log of a crash.
+foreach (string folder in new[]
 {
-    var logPath = Path.Combine(AppContext.BaseDirectory, "kingsvalley2.log");
-    var stream = new FileStream(logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-    logFile = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
-    Console.SetOut(new TeeWriter(Console.Out, logFile));
-    Console.WriteLine($"[Program] Log of this run: {logPath}");
-}
-catch
+    AppContext.BaseDirectory,
+    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KingsValley"),
+})
 {
-    // Another instance has the log open; keep writing to the standard stdout
+    try
+    {
+        Directory.CreateDirectory(folder);
+        var logPath = Path.Combine(folder, "kingsvalley2.log");
+        var stream = new FileStream(logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+        logFile = new StreamWriter(stream, Encoding.UTF8) { AutoFlush = true };
+        Console.SetOut(new TeeWriter(Console.Out, logFile));
+        Console.WriteLine($"[Program] Log of this run: {logPath}");
+        break;
+    }
+    catch
+    {
+        // Read-only folder, or another instance has the log open: try the next folder.
+    }
 }
+
+// Errors on background threads (extraction, file dialog) end the process without passing through the
+// catch below: record them first.
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+{
+    Console.WriteLine($"[Program] FATAL UNHANDLED EXCEPTION: {e.ExceptionObject}");
+    logFile?.Flush();
+};
+System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) =>
+    Console.WriteLine($"[Program] Unobserved task exception: {e.Exception}");
+Console.WriteLine($"[Program] {Environment.OSVersion}, .NET {Environment.Version}, " +
+                  $"{(Environment.Is64BitProcess ? "64" : "32")}-bit, culture {System.Globalization.CultureInfo.CurrentCulture.Name}");
 
 Console.WriteLine($"[Program] Start: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
 
