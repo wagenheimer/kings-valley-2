@@ -99,6 +99,8 @@ The log records each toolbar/palette/room-map action, CPU input-to-draw completi
 
 For a controlled warm-cache check, `KINGSVALLEY_EDITOR_REBUILD_PROBE=1` rebuilds the same workspace once after 180 editor updates and emits a `probe` event. It does not change the document or simulate a user click. Normal sessions leave this probe disabled.
 
+`KINGSVALLEY_EDITOR_DEMO` plays a scripted editor session from a JSON file with a synthetic mouse and keyboard, at a fixed 1/60 s step, and draws the cursor into the frame. It is used to capture the trailer and documentation GIFs; see `tools/trailer/README.md`. `KINGSVALLEY_EDITOR_DEMO_MARKERS` writes the frame where each scripted section starts.
+
 `KINGSVALLEY_EDITOR_WORLD_EDIT_PROBE=1`, with full-stage view and a two-room-or-larger template, checks unsaved-change protection during an active stroke, a cross-room stroke, one-step Undo/Redo, anchored zoom, panning and a Test/return cycle. It restores the original room data and history after its edits. Use an isolated `KINGSVALLEY_USER_DATA` directory for this integration check, which also exercises recovery saving. Successful checks emit `full_stage_edit_pass`, `full_stage_camera_pass` and `full_stage_return_pass` events. It is disabled in normal sessions.
 
 `KINGSVALLEY_EDITOR_REVIEW_PROBE=1` needs a loaded template with two or more rooms and no problems. It deletes the current room and undoes it, drags Vick two cells and undoes that, removes the soul stones, confirms that Test is refused and that Check outlines the missing stones, then leaves that state on screen for a screenshot. It emits `review_delete_room_pass`, `review_drag_pass` and `review_check_pass`. Use an isolated `KINGSVALLEY_USER_DATA` directory.

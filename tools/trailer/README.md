@@ -18,6 +18,62 @@ FilmCraft cannot decode FFV1 in this installation. Native gameplay PNGs are enla
 
 Gold titles animate through a 120→108→100 scale entrance, position motion and opacity. `--glow` optionally adds a brief 25-intensity/radius-8 FilmCraft glow to title graphics only. Subtitles are independent full text layers. Audio WAVs are placed on separate native tracks; supply prebalanced synchronized mixes. Export uses the actual FilmCraft H.264 exporter at 60 fps and quality 100, requesting a 40 Mbps VBR target. Actual bitrate depends on the footage and is recorded in each exported file. This is a high-quality lossy delivery export, not a lossless master. Keep PNGs and the editable project. Review video duration, motion, title wrapping and soundtrack before delivery.
 
+## Level editor trailer
+
+The level editor trailer is built from a scripted, deterministic run of the editor, not a screen recording.
+`editor-demo/demo.json` drives the editor with a synthetic mouse and keyboard (`KINGSVALLEY_EDITOR_DEMO`):
+it opens the stage browser, loads a cartridge stage, switches pyramids and graphics, paints a new room, places
+objects, enemies, tools and mechanisms, drags objects, runs Check, adds rooms and play-tests the result.
+Targets are named editor buttons (`button:Name`), room cells (`cell:x,y`) or pixels (`px:x,y`).
+While the demo runs, the game uses a fixed 1/60 s step, never pauses on focus loss and draws the hardware
+cursor into the frame. Each `{"mark":"name"}` step is written with its frame number to
+`KINGSVALLEY_EDITOR_DEMO_MARKERS`, so the edit can cut by section instead of by frame.
+
+```powershell
+$A = "$PWD/artifacts/editor-trailer"
+$env:KINGSVALLEY_USER_DATA = "$A/user-data"
+$env:KINGSVALLEY_START_SCENE = "editor"
+$env:KINGSVALLEY_EDITOR_TEMPLATE_VARIANT = "msx2"
+$env:KINGSVALLEY_EDITOR_TEMPLATE_STAGE = "24"
+$env:KINGSVALLEY_WINDOW = "1920x900"
+$env:KINGSVALLEY_SKIP_LEVELSTART = "1"
+$env:KINGSVALLEY_EDITOR_DEMO = "$PWD/tools/trailer/editor-demo/demo.json"
+$env:KINGSVALLEY_INPUT = "$PWD/tools/trailer/editor-demo/test-input.txt"
+$env:KINGSVALLEY_EDITOR_DEMO_MARKERS = "$A/markers.json"
+$env:KINGSVALLEY_CAPTURE_DIR = "$A/frames/editor"
+dotnet run --project src/KingsValley.Desktop
+```
+
+Omit `KINGSVALLEY_CAPTURE_DIR` for a quick dry run. The capture writes about 6,100 PNG frames (roughly 20 minutes).
+`test-input.txt` is the gameplay input used while the demo play-tests the new level.
+
+`editor_trailer.py` assembles an editable FilmCraft project from the capture and an edit JSON
+(`editor-edit.json` for 1920×1080, `editor-edit-stories.json` for 1080×1920 with `--vertical`).
+A footage shot names a marker, an offset and a duration; a `"card": true` shot is a title on black.
+Horizontal shots show the whole editor above a black title strip; `focus: [x, y, scale]` punches in.
+Stories shots crop a capture rectangle (`crop: [x0, y0, x1, y1]`) and fit it between the titles.
+`push` adds a slow zoom across the shot. The soundtrack is the cartridge's ending theme, arranged by `audio.py`
+and mastered by `master_audio.py` after FilmCraft exports the video.
+
+```powershell
+python tools/trailer/editor_trailer.py tools/trailer/editor-edit.json --output artifacts/editor-trailer/horizontal --export
+python tools/trailer/editor_trailer.py tools/trailer/editor-edit-stories.json --vertical --output artifacts/editor-trailer/stories --export
+```
+
+Mix the ending theme with `audio.py` (copy the edit beside its mix first, because the WAVs are written next to it), then mux and verify:
+
+```powershell
+python tools/trailer/audio.py artifacts/editor-trailer/mix-h/edit.json --sources artifacts/editor-trailer/audio
+python tools/trailer/master_audio.py artifacts/editor-trailer/horizontal/editor-trailer.mp4 artifacts/editor-trailer/mix-h/mix.wav artifacts/editor-trailer/FINAL/Kings-Valley-II-Level-Editor-Trailer-1080p60.mp4
+python tools/trailer/verify.py artifacts/editor-trailer/FINAL/Kings-Valley-II-Level-Editor-Trailer-1080p60.mp4 --edit tools/trailer/editor-edit.json
+```
+
+`editor_gifs.py` cuts documentation GIFs from the same capture (`editor-gifs.json`: marker, offset, duration, crop, width and frame rate). Each GIF shares one palette across its frames, so it does not flicker.
+
+```powershell
+python tools/trailer/editor_gifs.py tools/trailer/editor-gifs.json --output artifacts/editor-trailer/gifs
+```
+
 ## Final delivery and verification
 
 Final MP4s are placed in `artifacts/trailer/FINAL/`. Editable delivery projects are in `delivery-horizontal`, `delivery-portrait` and `delivery-clean`. Keep `final-horizontal/sources` and `final-portrait/sources`: the native projects reference those PNG sequences. Original FFV1 recordings remain in `artifacts/trailer/clips/`.

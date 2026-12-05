@@ -1,4 +1,5 @@
 ﻿#nullable enable
+using KingsValley.Engine.Diagnostics;
 using Perf = KingsValley.Engine.Diagnostics.EditorPerformanceLog;
 using System;
 using System.Collections.Generic;
@@ -162,7 +163,9 @@ public partial class EditorScene
                     _worldDirty=true;
                 }
                 if (_rebuild) Rebuild();
-                _previousMouse = _mouse; _mouse = Mouse.GetState(); _previousKeys = _keys; _keys = Keyboard.GetState();
+                _previousMouse = _mouse; _previousKeys = _keys;
+                if (EditorDemo.Active) { EditorDemo.Resolver = ResolveDemoTarget; _mouse = EditorDemo.Mouse; _keys = EditorDemo.Keyboard; }
+                else { _mouse = Mouse.GetState(); _keys = Keyboard.GetState(); }
                 var oldHover=_hoverCell;int oldHoverRoom=_hoverRoom;
                 if(_overview)
                 {
@@ -172,7 +175,7 @@ public partial class EditorScene
                 else {_hoverCell=_layout.CellAt(Pointer);_hoverRoom=_editor.RoomNumber;}
                 if(_mouse.LeftButton==ButtonState.Pressed && _previousMouse.LeftButton!=ButtonState.Pressed && new Rectangle(0,0,_size.X,_size.Y).Contains(Pointer))
                     Perf.Event("raw_input","left_button_down",$"pointer={Pointer} active={Nez.Core.Instance.IsActive} ignoreFrames={_ignoreFrames}");
-                bool ignore = Environment.GetEnvironmentVariable("KINGSVALLEY_IGNORE_INPUT") == "1" || Nez.Core.Instance is { IsActive: false } || _ignoreFrames-- > 0;
+                bool ignore = Environment.GetEnvironmentVariable("KINGSVALLEY_IGNORE_INPUT") == "1" || (Nez.Core.Instance is { IsActive: false } && !EditorDemo.Active) || _ignoreFrames-- > 0;
                 if (!ignore)
                 {
                     bool click = _mouse.LeftButton == ButtonState.Pressed && _previousMouse.LeftButton != ButtonState.Pressed;
@@ -276,7 +279,30 @@ public partial class EditorScene
                 _state.WorldCamera=_worldCamera.Initialized?_worldCamera.Capture():null;
                 _workspaceState = _state; Try(() => Document().Save(RecoveryPath, ProtectedRoots));
             }
-            public void Dispose() { _root?.RemoveFromRoot(); _preview.Dispose(); _worldCanvas?.Dispose(); foreach(var target in _worldPreviews.Values)target.Dispose(); _batcher.Dispose(); DisposeThumbnails(); }
+            /// <summary>
+            /// Back-buffer pixel centre of a named target for <see cref="EditorDemo"/>: <c>button:Name</c> (a button's
+            /// title or diagnostic name) or <c>cell:x,y</c> (a cell of the room canvas).
+            /// </summary>
+            private Point? ResolveDemoTarget(string target)
+            {
+                Point? ui = null;
+                if (target.StartsWith("button:", StringComparison.Ordinal))
+                {
+                    string name = target[7..];
+                    var match = _buttons.LastOrDefault(b => b.Name == name && b.Enabled);
+                    if (match.Action != null) ui = match.Bounds.Center;
+                }
+                else if (target.StartsWith("cell:", StringComparison.Ordinal) && !_overview)
+                {
+                    var parts = target[5..].Split(',');
+                    int x = int.Parse(parts[0]), y = int.Parse(parts[1]);
+                    ui = new Point(_layout.Room.X + (x * 8 + 4) * _layout.Zoom, _layout.Room.Y + (y * 8 + 4) * _layout.Zoom);
+                }
+                if (ui is not { } point) return null;
+                // Inverse of EditorWorkspaceLayout.ToUiPoint, in back-buffer pixels (the demo draws its cursor there).
+                return new Point(point.X * _uiScale, point.Y * _uiScale);
+            }
+            public void Dispose() { if (EditorDemo.Resolver == (Func<string, Point?>)ResolveDemoTarget) EditorDemo.Resolver = null; _root?.RemoveFromRoot(); _preview.Dispose(); _worldCanvas?.Dispose(); foreach(var target in _worldPreviews.Values)target.Dispose(); _batcher.Dispose(); DisposeThumbnails(); }
 
             private void Rebuild()
             {

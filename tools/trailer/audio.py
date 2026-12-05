@@ -49,8 +49,9 @@ def main():
         if len(segment) != length:
             raise ValueError(f"Music cue exceeds source: {entry}")
         fade = min(round(.4*RATE), length//2)
+        fade_out = min(round(entry.get("fade_out", .4)*RATE), length//2)
         segment[:fade] *= np.linspace(0, 1, fade)[:, None]
-        segment[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        segment[-fade_out:] *= np.linspace(1, 0, fade_out)[:, None]
         music[begin:begin+length] += segment * entry.get("gain", 1.5)
     for entry in data.get("effects", []):
         segment = read(sources / (entry["id"] + ".wav")) * entry.get("gain", 1.5)

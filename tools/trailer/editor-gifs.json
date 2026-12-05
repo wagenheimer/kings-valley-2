@@ -1,0 +1,11 @@
+[
+  {"name": "editor-hero", "mark": "objects", "offset": 0.0, "duration": 5.7, "crop": [0, 0, 1920, 900], "width": 960, "fps": 12},
+  {"name": "editor-browser", "mark": "browser", "offset": 1.8, "duration": 12.5, "crop": [440, 70, 1480, 830], "width": 720, "fps": 12},
+  {"name": "editor-themes", "mark": "themes", "offset": 0.6, "duration": 7.0, "crop": [552, 190, 1920, 810], "width": 880, "fps": 12},
+  {"name": "editor-paint", "mark": "paint", "offset": 0.0, "duration": 8.8, "crop": [0, 100, 1336, 810], "width": 840, "fps": 12},
+  {"name": "editor-objects", "mark": "objects", "offset": 0.0, "duration": 15.4, "crop": [0, 100, 1336, 810], "width": 800, "fps": 10},
+  {"name": "editor-drag", "mark": "drag", "offset": 0.6, "duration": 4.6, "crop": [552, 205, 1336, 805], "width": 640, "fps": 15},
+  {"name": "editor-check", "mark": "check", "offset": 2.8, "duration": 4.2, "crop": [0, 190, 1920, 900], "width": 960, "fps": 12},
+  {"name": "editor-rooms", "mark": "rooms", "offset": 0.0, "duration": 8.8, "crop": [552, 190, 1920, 860], "width": 880, "fps": 12},
+  {"name": "editor-test", "mark": "test", "offset": 1.0, "duration": 7.0, "crop": [416, 0, 1504, 900], "width": 544, "fps": 15}
+]

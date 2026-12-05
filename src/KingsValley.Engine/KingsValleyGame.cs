@@ -87,9 +87,11 @@ public class KingsValleyGame : Nez.Core
         return (GameConstants.DefaultWindowWidth, GameConstants.DefaultWindowHeight);
     }
 
+    // A scripted editor demo also runs unattended: it never waits for focus.
     private static bool IsBackgroundCapture =>
-        Environment.GetEnvironmentVariable("KINGSVALLEY_CAPTURE_BACKGROUND") == "1" &&
-        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("KINGSVALLEY_CAPTURE_DIR"));
+        Diagnostics.EditorDemo.Active ||
+        (Environment.GetEnvironmentVariable("KINGSVALLEY_CAPTURE_BACKGROUND") == "1" &&
+         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("KINGSVALLEY_CAPTURE_DIR")));
 
     public KingsValleyGame() : base(
         width: InitialWidth,
@@ -111,6 +113,11 @@ public class KingsValleyGame : Nez.Core
         // Disables Nez's automatic exit on ESC. ESC must never close the application directly.
         ExitOnEscapeKeypress = false;
         Nez.Core.ExitOnEscapeKeypress = false;
+        if (Diagnostics.EditorDemo.Active)
+        {
+            IsFixedTimeStep = false;
+            Diagnostics.EditorDemo.CaptureFrame = () => _captureFrame;
+        }
     }
 
     protected override void Initialize()
@@ -433,8 +440,19 @@ public class KingsValleyGame : Nez.Core
         }
     }
 
+    private TimeSpan _demoClock;
+
     protected override void Update(GameTime gameTime)
     {
+        // Scripted editor demo: exactly 1/60 s per frame, however long a captured frame takes to save.
+        if (Diagnostics.EditorDemo.Active)
+        {
+            var step = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60);
+            _demoClock += step;
+            gameTime = new GameTime(_demoClock, step);
+            Diagnostics.EditorDemo.Tick();
+            if (Diagnostics.EditorDemo.Finished) { Exit(); return; }
+        }
         Perf.Frame(Nez.Core.Scene?.GetType().Name??"none",IsActive);
         using var updateTiming=Perf.Measure("game.update");
         using(Perf.Measure("scene.update")) base.Update(gameTime);
@@ -607,6 +625,7 @@ public class KingsValleyGame : Nez.Core
 
         // After the UI: virtual cursor, episodic effects and floating texts.
         PostUiOverlay.Draw();
+        Diagnostics.EditorDemo.DrawCursor(GraphicsDevice, Nez.Core.Scene is Scenes.EditorScene && !ScreenFade.Instance.IsFading);
 
         // Frame sequence (docs/GIFs): KINGSVALLEY_CAPTURE_DIR + _FROM/_TO.
         CaptureSequence();

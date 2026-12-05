@@ -16,7 +16,8 @@ def main():
                       '-show_format','-of','json',str(args.video)],text=True))
     video = next(s for s in info['streams'] if s['codec_type']=='video')
     audio = next(s for s in info['streams'] if s['codec_type']=='audio')
-    expected = 45 if args.vertical else 220
+    edit = json.loads(args.edit.read_text(encoding='utf-8'))
+    expected = sum(float(s['duration']) for s in edit['shots'])
     dimensions = (1080,1920) if args.vertical else (1920,1080)
     assert (video['width'],video['height']) == dimensions, video
     assert video['r_frame_rate']=='60/1', video
@@ -26,7 +27,6 @@ def main():
                             capture_output=True,text=True,check=True)
     if decode.stderr.strip():
         raise RuntimeError(decode.stderr)
-    edit = json.loads(args.edit.read_text(encoding='utf-8'))
     folder = args.video.parent / 'review'
     folder.mkdir(exist_ok=True)
     width,height=(180,320) if args.vertical else (320,180)
@@ -42,7 +42,7 @@ def main():
             frame.thumbnail((width,height))
             x=index%columns*width;y=index//columns*(height+28)
             sheet.paste(frame,(x,y+28))
-            draw.text((x+4,y+5),f'{index+1:02} {midpoint:.1f}s {shot["clip"]}',fill='white')
+            draw.text((x+4,y+5),f'{index+1:02} {midpoint:.1f}s {shot.get("clip") or shot.get("mark") or "card"}',fill='white')
         time+=shot['duration']
     sheet.save(folder/'contact-sheet.jpg',quality=92)
     report={'video':str(args.video),'duration':float(info['format']['duration']),

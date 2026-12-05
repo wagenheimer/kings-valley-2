@@ -1,0 +1,22 @@
+{
+  "shots": [
+    {"card": true, "duration": 3.0, "kicker": "King's Valley II · Version 1.2.0", "title": "The Level Editor", "subtitle": "Build your own pyramids with the cartridge's real artwork."},
+    {"mark": "browser", "offset": 1.8, "duration": 6.5, "kicker": "From Game", "title": "Start from any stage", "subtitle": "140 cartridge stages: MSX1, MSX2 and Contest."},
+    {"mark": "browser", "offset": 10.3, "duration": 4.4, "kicker": "Stage browser", "title": "Real artwork, three views", "subtitle": "Grid, Cards and Large. The game's stages stay untouched."},
+    {"mark": "load", "offset": 0.3, "duration": 5.0, "kicker": "Full stage", "title": "See every room at once", "subtitle": "Paint across rooms. Zoom and pan the whole map."},
+    {"mark": "themes", "offset": 0.6, "duration": 6.5, "kicker": "Settings", "title": "Six pyramids, two cartridges", "subtitle": "Switch themes and MSX1 / MSX2 graphics. Your edits stay."},
+    {"mark": "paint", "offset": 0.0, "duration": 7.0, "kicker": "Terrain", "title": "Paint your rooms", "subtitle": "Solid walls, soft blocks and ladders."},
+    {"mark": "fill", "offset": 0.0, "duration": 3.5, "kicker": "Fill and Undo", "title": "Change your mind freely", "subtitle": "Fill whole areas. Every stroke is one Undo."},
+    {"mark": "objects", "offset": 0.3, "duration": 5.4, "kicker": "Objects", "title": "Vick, the door, the soul stones", "subtitle": "Collect every soul stone to open the exit."},
+    {"mark": "enemies", "offset": 0.2, "duration": 4.2, "kicker": "Enemies", "title": "Mummies and guards", "subtitle": "Drawn the way the game first shows them."},
+    {"mark": "tools", "offset": 0.2, "duration": 5.0, "kicker": "Tools and mechanisms", "title": "Pickaxes, boomerangs, traps", "subtitle": "Every item and mechanism of the original."},
+    {"mark": "drag", "offset": 0.6, "duration": 4.6, "kicker": "Select", "title": "Drag anything into place", "subtitle": "Objects move by whole cells. Undo puts them back."},
+    {"mark": "check", "offset": 2.8, "duration": 6.0, "kicker": "Check · F7", "title": "Find problems before you play", "subtitle": "A buried soul stone, found and fixed."},
+    {"mark": "rooms", "offset": 0.0, "duration": 7.0, "kicker": "Room map", "title": "Grow your pyramid", "subtitle": "Up to 64 rooms, with a live stage map."},
+    {"mark": "test", "offset": 1.0, "duration": 7.0, "kicker": "Test · F5", "title": "Play it instantly", "subtitle": "Real rules, real enemies. Escape returns to the editor."},
+    {"card": true, "duration": 5.0, "kicker": "Free and open source", "title": "Build. Test. Share.", "subtitle": "github.com/wagenheimer/kings-valley-2\nSupported user-supplied ROM required. King's Valley II © Konami."}
+  ],
+  "music": [
+    {"id": "ending", "at": 0, "duration": 80.1, "gain": 1.0, "fade_out": 2.5}
+  ]
+}
