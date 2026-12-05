@@ -98,7 +98,7 @@ public partial class EditorScene
             {
                 _editor = editor;
                 _category=Math.Max(0,Array.IndexOf(new[]{"terrain","objects","enemies","tools","mechanisms"},Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_CATEGORY")));
-                Perf.Event("workspace","created",$"variant={RomContent.Variant} rooms={editor._rooms.Length}",new { width=Nez.Core.GraphicsDevice.PresentationParameters.BackBufferWidth,height=Nez.Core.GraphicsDevice.PresentationParameters.BackBufferHeight,adapter=Nez.Core.GraphicsDevice.Adapter.Description,presentation=Nez.Core.GraphicsDevice.PresentationParameters.PresentationInterval.ToString(),fixedTimeStep=Nez.Core.Instance.IsFixedTimeStep,targetFrameMs=Nez.Core.Instance.TargetElapsedTime.TotalMilliseconds });
+                Perf.Event("workspace","created",$"variant={RomContent.Variant} rooms={editor._doc.RoomCount}",new { width=Nez.Core.GraphicsDevice.PresentationParameters.BackBufferWidth,height=Nez.Core.GraphicsDevice.PresentationParameters.BackBufferHeight,adapter=Nez.Core.GraphicsDevice.Adapter.Description,presentation=Nez.Core.GraphicsDevice.PresentationParameters.PresentationInterval.ToString(),fixedTimeStep=Nez.Core.Instance.IsFixedTimeStep,targetFrameMs=Nez.Core.Instance.TargetElapsedTime.TotalMilliseconds });
                 _overview=Environment.GetEnvironmentVariable("KINGSVALLEY_EDITOR_OVERVIEW")=="1";
                 _state = state ?? new WorkspaceState { SavedJson = editor.BuildJson() };
                 if(state!=null)
@@ -162,7 +162,7 @@ public partial class EditorScene
                 var oldHover=_hoverCell;int oldHoverRoom=_hoverRoom;
                 if(_overview)
                 {
-                    var hit=_worldCamera.Hit(Pointer,_editor._stage.RoomGrid);_hoverCell=hit?.Cell;_hoverRoom=hit?.Room??0;
+                    var hit=_worldCamera.Hit(Pointer,_editor._doc.RoomGrid);_hoverCell=hit?.Cell;_hoverRoom=hit?.Room??0;
                     if(oldHover!=_hoverCell||oldHoverRoom!=_hoverRoom)_worldDirty=true;
                 }
                 else {_hoverCell=_layout.CellAt(Pointer);_hoverRoom=_editor.RoomNumber;}
@@ -179,7 +179,7 @@ public partial class EditorScene
                         var button = _buttons.LastOrDefault(b => b.Enabled && b.Bounds.Contains(Pointer));
                         if (button.Action != null)
                         {
-                            Perf.Input(button.Name,$"stage={_editor._currentStageNumber} room={_editor.RoomNumber} overview={_overview} pointer={Pointer}");
+                            Perf.Input(button.Name,$"stage={_editor._doc.Number} room={_editor.RoomNumber} overview={_overview} pointer={Pointer}");
                             using var actionTiming=Perf.Measure("input.action",button.Name);
                             Try(button.Action); if(_rebuild)Rebuild(); RenderPreview(); return;
                         }
@@ -330,7 +330,7 @@ public partial class EditorScene
                     Label("V Select   E Erase",new(18,_size.Y-94,_layout.Left.Width-36,20),11,Muted);
                     Label("F7 Check   F1 Keys",new(18,_size.Y-72,_layout.Left.Width-36,20),11,Muted);
                 }
-                Label(_overview ? $"WORLD / {_editor._rooms.Length} ROOMS" : $"ROOM {_editor.RoomNumber:00}", new(_layout.Canvas.X + 5, 110, 160, 26), 16, Muted);
+                Label(_overview ? $"WORLD / {_editor._doc.RoomCount} ROOMS" : $"ROOM {_editor.RoomNumber:00}", new(_layout.Canvas.X + 5, 110, 160, 26), 16, Muted);
                 if (_overview) DrawWorld();
                 else
                 {
@@ -426,7 +426,7 @@ public partial class EditorScene
                 Label("Brush size", new(x, rect.Y + 187, width, 23), 16, Muted);
                 Button($"{_brush} x {_brush}", new(x + 112, rect.Y + 182, width - 112, 30), ()=>{_brush=_brush==1?2:_brush==2?4:1;_rebuild=true;});
                 Label("Music", new(x, rect.Y + 223, 84, 23), 16, Muted);
-                Button($"Track {_editor._editorMusic+1}", new(x + 90, rect.Y + 218, width - 90, 30), ()=>Change(()=>_editor._editorMusic=(_editor._editorMusic+1)%5));
+                Button($"Track {_editor._doc.Music+1}", new(x + 90, rect.Y + 218, width - 90, 30), ()=>Change(()=>_editor._doc.Music=(_editor._doc.Music+1)%5));
                 if (_category == 2)
                     Button($"Enemy level: {_enemyLevel}", new(x,rect.Y+256,width,30),()=>{_enemyLevel=_enemyLevel%3+1;_rebuild=true;});
                 else if (_category == 4)
@@ -438,11 +438,11 @@ public partial class EditorScene
                 int cell = Math.Min(26, Math.Min(width / 8,Math.Max(8,(rect.Bottom-mapY-(compactMap?44:92))/8)));
                 for (int row = 0; row < 8; row++) for (int col = 0; col < 8; col++)
                 {
-                    int gx = col, gy = row, id = _editor._stage.RoomGrid[row, col];
+                    int gx = col, gy = row, id = _editor._doc.RoomGrid[row, col];
                     Button("", new(x + col * cell, mapY + row * cell, cell - 2, cell - 2), ()=>
                     {
                         if (id > 0) { FinishStroke();SelectWorldRoom(id,center:true);_selection=null;_rebuild=true; }
-                        else Change(()=>{_editor.AddRoomAt(gx,gy);if(_overview){_worldCamera.CenterRoom(_editor.RoomNumber,_editor._stage.RoomGrid);RefreshWorldBounds();}});
+                        else Change(()=>{_editor.AddRoomAt(gx,gy);if(_overview){_worldCamera.CenterRoom(_editor.RoomNumber,_editor._doc.RoomGrid);RefreshWorldBounds();}});
                     }, id == _editor.RoomNumber,diagnosticName:$"room_map.{gx},{gy}.room_{id}");
                     if (id > 0) Label(id.ToString("00"), new(x + col * cell, mapY + row * cell, cell - 2, cell - 2), cell < 16 ? 6 : cell < 22 ? 9 : 11, id == _editor.RoomNumber ? Gold : TextColor, centered: true);
                 }
@@ -454,7 +454,7 @@ public partial class EditorScene
             }
             private void DeleteRoomButton(Rectangle bounds)
             {
-                Button($"Delete room {_editor.RoomNumber:00}", bounds, ConfirmDeleteRoom, enabled: _editor._rooms.Length > 1, diagnosticName:"Delete room");
+                Button($"Delete room {_editor.RoomNumber:00}", bounds, ConfirmDeleteRoom, enabled: _editor._doc.RoomCount > 1, diagnosticName:"Delete room");
             }
 
             private void Frame(Rectangle rect,Color fill)

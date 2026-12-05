@@ -41,24 +41,24 @@ public partial class EditorScene
             private void RunWorldEditProbe()
             {
                 if(!_worldEditProbe||_probeTestLaunched||++_worldEditProbeUpdates!=120)return;
-                if(!_overview||_editor._rooms.Length<2)throw new InvalidOperationException("The full-stage edit probe requires full view and at least two rooms.");
+                if(!_overview||_editor._doc.RoomCount<2)throw new InvalidOperationException("The full-stage edit probe requires full view and at least two rooms.");
                 string before=_editor.BuildJson();int roomBefore=_editor.RoomNumber,mode=_mode,brush=_brush;var tool=_editor._tool;
                 bool eraser=_editor._isEraser;var history=_state.History;string? savedBefore=_state.SavedJson;
                 try
                 {
                     int index=-1;
                     for(int y=2;y<22&&index<0;y++)for(int x=2;x<30;x++)
-                        if(_editor._rooms[0][y*32+x]==TerrainKind.Empty&&_editor._rooms[1][y*32+x]==TerrainKind.Empty){index=y*32+x;break;}
+                        if(_editor._doc.Cells(1)[y*32+x]==TerrainKind.Empty&&_editor._doc.Cells(2)[y*32+x]==TerrainKind.Empty){index=y*32+x;break;}
                     if(index<0)throw new InvalidOperationException("The probe needs a common empty cell in rooms 1 and 2.");
                     var cell=new Point(index%32,index/32);
                     _state.SavedJson=before;_dirty=false;
                     _state.History=new EditorHistory();_stroke=before;_painted.Clear();_editor._tool=EditorTool.Wall;_editor._isEraser=false;_mode=1;_brush=1;
-                    _worldCamera.Fit(_layout.Canvas,_editor._stage.RoomGrid);RefreshWorldBounds();
+                    _worldCamera.Fit(_layout.Canvas,_editor._doc.RoomGrid);RefreshWorldBounds();
                     foreach(int id in new[]{1,2})
                     {
                         var bounds=_worldBounds[id];
                         var point=new Point(bounds.X+(int)((cell.X*8+4)*_worldCamera.Scale),bounds.Y+(int)((cell.Y*8+4)*_worldCamera.Scale));
-                        var hit=_worldCamera.Hit(point,_editor._stage.RoomGrid);
+                        var hit=_worldCamera.Hit(point,_editor._doc.RoomGrid);
                         if(hit==null||hit.Value.Room!=id||hit.Value.Cell!=cell)throw new InvalidOperationException("Full-stage probe hit testing selected the wrong cell.");
                         SelectWorldRoom(id);ApplyWorldStrokeCell(hit.Value.Cell,false);
                     }
@@ -66,7 +66,7 @@ public partial class EditorScene
                     if(dispatched || _modal!="confirm")throw new InvalidOperationException("An active stroke bypassed the unsaved-changes guard.");
                     _modal=null;_pending=null;
                     Perf.Event("probe","active_stroke_guard_pass","unsaved_changes_confirmed");
-                    if(_editor._rooms[0][index]!=TerrainKind.Wall||_editor._rooms[1][index]!=TerrainKind.Wall)throw new InvalidOperationException("A stroke failed to edit both rooms.");
+                    if(_editor._doc.Cells(1)[index]!=TerrainKind.Wall||_editor._doc.Cells(2)[index]!=TerrainKind.Wall)throw new InvalidOperationException("A stroke failed to edit both rooms.");
                     string after=_editor.BuildJson();Undo();
                     if(_editor.BuildJson()!=before||_state.History.CanUndo)throw new InvalidOperationException("Cross-room undo did not restore both rooms in one operation.");
                     Redo();if(_editor.BuildJson()!=after)throw new InvalidOperationException("Cross-room redo did not restore both edits.");
@@ -101,12 +101,12 @@ public partial class EditorScene
             private void RefreshWorldBounds()
             {
                 _worldBounds.Clear();
-                foreach(var entry in _worldCamera.VisibleRooms(_editor._stage.RoomGrid))_worldBounds[entry.Key]=entry.Value;
+                foreach(var entry in _worldCamera.VisibleRooms(_editor._doc.RoomGrid))_worldBounds[entry.Key]=entry.Value;
                 _worldDirty=true;
             }
             private void FitWorld()
             {
-                FinishStroke();_worldCamera.Fit(_layout.Canvas,_editor._stage.RoomGrid);_worldFitPending=false;
+                FinishStroke();_worldCamera.Fit(_layout.Canvas,_editor._doc.RoomGrid);_worldFitPending=false;
                 RefreshWorldBounds();_rebuild=true;
             }
             private void ToggleWorld()
@@ -147,7 +147,7 @@ public partial class EditorScene
                     if(_selectionRoom!=room)_selection=null;
                     _rebuild=true;_worldDirty=true;
                 }
-                if(center&&_overview){_worldCamera.CenterRoom(room,_editor._stage.RoomGrid);RefreshWorldBounds();}
+                if(center&&_overview){_worldCamera.CenterRoom(room,_editor._doc.RoomGrid);RefreshWorldBounds();}
             }
             private void UpdateWorldInput()
             {
@@ -157,7 +157,7 @@ public partial class EditorScene
                 bool paste=Control&&Pressed(Keys.V);
                 if(_hoverCell!=null && _hoverRoom>0 && (drawing||paste))
                 {
-                    if(_mode==0&&_selectionStart!=null&&_selectionRoom!=_hoverRoom)_hoverCell=null;
+                    if(_mode==0&&(_selectionStart!=null&&_selectionRoom!=_hoverRoom||_drag!=null&&_drag.Room!=_hoverRoom))_hoverCell=null;
                     else SelectWorldRoom(_hoverRoom);
                     if(_hoverCell is {} cell)_pasteAt=cell;
                 }
@@ -167,12 +167,12 @@ public partial class EditorScene
             {
                 if(_mode==2){ApplyStrokeCell(cell,erase);return;}
                 int destination=_editor.RoomNumber;
-                var point=EditorWorldCamera.StageCell(destination,cell,_editor._stage.RoomGrid);
+                var point=EditorWorldCamera.StageCell(destination,cell,_editor._doc.RoomGrid);
                 try
                 {
                     foreach(var stageCell in EditorWorldCamera.StrokeCells(_worldStrokeLast??point,point))
                     {
-                        var hit=EditorWorldCamera.HitStageCell(stageCell,_editor._stage.RoomGrid);if(hit==null)continue;
+                        var hit=EditorWorldCamera.HitStageCell(stageCell,_editor._doc.RoomGrid);if(hit==null)continue;
                         _editor._room=hit.Value.Room-1;ApplyStrokeCell(hit.Value.Cell,erase);
                     }
                 }
@@ -181,7 +181,7 @@ public partial class EditorScene
             }
             private void DrawWorld()
             {
-                if(!_worldCamera.Initialized||_worldFitPending){_worldCamera.Fit(_layout.Canvas,_editor._stage.RoomGrid);_worldFitPending=false;}
+                if(!_worldCamera.Initialized||_worldFitPending){_worldCamera.Fit(_layout.Canvas,_editor._doc.RoomGrid);_worldFitPending=false;}
                 else if(_worldCamera.Viewport!=_layout.Canvas)_worldCamera.Resize(_layout.Canvas);
                 RefreshWorldBounds();
                 int width=_layout.Canvas.Width*_uiScale,height=_layout.Canvas.Height*_uiScale;

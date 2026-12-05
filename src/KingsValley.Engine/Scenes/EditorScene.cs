@@ -84,9 +84,8 @@ public partial class EditorScene : SceneBase
         private const int Cell = 8;
         private const int MaximumCustomSlots = 10;
 
-        private StageDefinition _stage;
-        private TerrainKind[][] _rooms;
-        private int _currentStageNumber;
+        /// <summary>The level being edited; everything else in this class is view state.</summary>
+        private StageDocument _doc;
 
         private RoomBackgroundBuilder? _bgBuilder;
         private readonly Dictionary<int, Texture2D> _roomTextures = new();
@@ -97,25 +96,14 @@ public partial class EditorScene : SceneBase
         private bool _showGrid;
         private bool _isEraser;
 
-        private int _editorPyramid;
-        private int _editorMusic;
-        private int Pyramid => _editorPyramid;
-
-        /// <summary>Edited positions and rooms (written to the JSON along with the cells).</summary>
-        private int _startRoom, _startX, _startY;
-        private int _exitRoom, _exitX, _exitY;
-        private readonly List<StagePoint> _stones = [];
+        private int Pyramid => _doc.Pyramid;
 
         /// <summary>Subtype per tool (the ROM's <c>E261</c>): enemy kind, mechanism variant, item kind.</summary>
         private readonly Dictionary<EditorTool, int> _sub = new() { [EditorTool.Enemy] = 0, [EditorTool.Mechanism] = 0, [EditorTool.Item] = 0 };
-        private readonly List<ItemDefinition> _items = [];
-        private readonly List<CoffinDefinition> _coffins = [];
-        private readonly List<MechanismDefinition> _mechs = [];
 
         public EditorRenderer(StageDefinition stage, int stageNumber = 1, int initialRoom = 1)
         {
-            _stage = stage;
-            _rooms = [];
+            _doc = StageDocument.From(stage);
             ApplyLoadedStage(stage, stageNumber, initialRoom);
         }
 
@@ -132,13 +120,13 @@ public partial class EditorScene : SceneBase
 
         private void BuildRoomTexture(int roomId)
         {
-            using var timing=Perf.Measure("room.assemble_upload",$"stage={_currentStageNumber} room={roomId} pyramid={Pyramid}");
+            using var timing=Perf.Measure("room.assemble_upload",$"stage={_doc.Number} room={roomId} pyramid={Pyramid}");
             _bgBuilder ??= new RoomBackgroundBuilder(Nez.Core.GraphicsDevice);
-            if (roomId < 1 || roomId > _rooms.Length) return;
+            if (roomId < 1 || roomId > _doc.RoomCount) return;
             _roomTextures.TryGetValue(roomId, out var existing);
             _roomTextures[roomId] = _bgBuilder.BuildCustomRoomTexture(
-                Pyramid, _stage.Number, roomId, _rooms[roomId - 1],
-                _stage.Ladders, _stage.GoldenLadders, _mechs, existing);
+                Pyramid, _doc.Number, roomId, _doc.Cells(roomId),
+                _doc.Ladders, _doc.GoldenLadders, _doc.Mechanisms, existing);
         }
 
         private void DisposeRoomTextures()
@@ -158,39 +146,19 @@ public partial class EditorScene : SceneBase
         /// <summary>Adds an empty walled room at an unused room-map cell and makes it the active room.</summary>
         private void AddRoomAt(int gridX, int gridY)
         {
-            if (gridX is < 0 or >= 8 || gridY is < 0 or >= 8 || _stage.RoomGrid[gridY, gridX] != 0) return;
-            var cells = new TerrainKind[Columns * Rows];
-            for (int y = 0; y < Rows; y++)
-                for (int x = 0; x < Columns; x++)
-                    cells[y * Columns + x] = x < 2 || x >= Columns - 2 || y < 2 || y >= Rows - 2 ? TerrainKind.Wall : TerrainKind.Empty;
-            _rooms = [.. _rooms, cells];
-            _stage.RoomGrid[gridY, gridX] = _rooms.Length;
-            _room = _rooms.Length - 1;
-            UpdateRoomTexture(_rooms.Length);
+            int room = _doc.AddRoom(gridX, gridY);
+            if (room == 0) return;
+            _room = room - 1;
+            UpdateRoomTexture(room);
         }
 
         /// <summary>Replaces the whole edited stage (load, undo/redo, room removal).</summary>
         private void ApplyLoadedStage(StageDefinition stage, int stageNumber, int room = 1)
         {
             DisposeRoomTextures();
-            _stage = stage;
-            _editorPyramid = stage.Pyramid;
-            _editorMusic = stage.MusicIndex;
-            _currentStageNumber = stageNumber;
-            _rooms = stage.Rooms.Select(r => (TerrainKind[])r.Cells.Clone()).ToArray();
-            if (_rooms.Length == 0) _rooms = [new TerrainKind[Columns * Rows]];
-
-            _startRoom = Math.Clamp(stage.PlayerStart.Room, 1, _rooms.Length);
-            (_startX, _startY) = (stage.PlayerStart.X, stage.PlayerStart.Y);
-            _exitRoom = Math.Clamp(stage.ExitDoor.Position.Room, 1, _rooms.Length);
-            (_exitX, _exitY) = (stage.ExitDoor.Position.X, stage.ExitDoor.Position.Y);
-
-            _stones.Clear(); _stones.AddRange(stage.SoulStones);
-            _items.Clear(); _items.AddRange(stage.Items);
-            _coffins.Clear(); _coffins.AddRange(stage.Coffins);
-            _mechs.Clear(); _mechs.AddRange(stage.Mechanisms);
-
-            _room = Math.Clamp(room - 1, 0, _rooms.Length - 1);
+            _doc = StageDocument.From(stage);
+            _doc.Number = stageNumber;
+            _room = Math.Clamp(room - 1, 0, _doc.RoomCount - 1);
             EnsureRoomTextures();
         }
 
@@ -211,38 +179,17 @@ public partial class EditorScene : SceneBase
 
         public override RectangleF Bounds => new(0, 0, GameConstants.DesignWidth, GameConstants.DesignHeight);
 
-        private TerrainKind[] Cells => _rooms[Math.Clamp(_room, 0, _rooms.Length - 1)];
+        private TerrainKind[] Cells => _doc.Cells(Math.Clamp(_room, 0, _doc.RoomCount - 1) + 1);
 
         private int RoomNumber => _room + 1;
 
         public void Update() => _workspace?.Update();
 
-        /// <summary>
-        /// Erases the terrain cell and every object whose drawn area covers it. A solid mechanism also takes its
-        /// wall cells with it, because the loader turned them into terrain.
-        /// </summary>
+        /// <summary>Erases the cell and every object drawn over it in the active room.</summary>
         private void EraseAt(int cx, int cy)
         {
-            var cells = Cells; int room = RoomNumber;
-            var old = cells[cy * Columns + cx];
-            cells[cy * Columns + cx] = TerrainKind.Empty;
-            if (old == TerrainKind.Ladder)
-            {
-                if (cx > 0 && cells[cy * Columns + cx - 1] == TerrainKind.Ladder)
-                    cells[cy * Columns + cx - 1] = TerrainKind.Empty;
-                else if (cx + 1 < Columns && cells[cy * Columns + cx + 1] == TerrainKind.Ladder)
-                    cells[cy * Columns + cx + 1] = TerrainKind.Empty;
-            }
-            _stones.RemoveAll(s => s.Room == room && StageFootprints.SoulStone(s).OverlapsCell(cx, cy));
-            _items.RemoveAll(i => i.Position.Room == room && StageFootprints.Item(i).OverlapsCell(cx, cy));
-            _coffins.RemoveAll(c => c.Position.Room == room && StageFootprints.Coffin(c).OverlapsCell(cx, cy));
-            foreach (var mechanism in _mechs.Where(m => m.Position.Room == room && StageFootprints.Mechanism(m).OverlapsCell(cx, cy)).ToArray())
-            {
-                _mechs.Remove(mechanism);
-                foreach (var (column, row) in StageFootprints.MechanismWallCells(mechanism))
-                    if (cells[row * Columns + column] == TerrainKind.Wall) cells[row * Columns + column] = TerrainKind.Empty;
-            }
-            UpdateRoomTexture(room);
+            _doc.Erase(RoomNumber, cx, cy);
+            UpdateRoomTexture(RoomNumber);
         }
 
         private static string ItemSprite(ItemKind kind) => kind switch
@@ -275,38 +222,17 @@ public partial class EditorScene : SceneBase
         private void DrawExitDoor(Batcher batcher, int pyramid, float x, float y)
         {
             MsxScreen.Draw(batcher, $"door_f0_p{pyramid}", x, y);
-            foreach (byte b in DoorStudLayouts.For(_stones.Count))
+            foreach (byte b in DoorStudLayouts.For(_doc.SoulStones.Count))
                 MsxScreen.Draw(batcher, $"door_stud_p{pyramid}", x + (b & 3) * 8, y + ((b >> 2) & 3) * 8);
         }
 
-        /// <summary>
-        /// The edited stage as a definition. Terrain cells are authoritative, so the ladder table is empty and
-        /// temporary ladders survive only while their cells are still ladder. Cell arrays are shared, not copied.
-        /// </summary>
-        private StageDefinition CurrentDefinition() => new()
-        {
-            Number = _currentStageNumber,
-            SourcePyramid = _editorPyramid,
-            SourceMusicIndex = _editorMusic,
-            RoomGrid = _stage.RoomGrid,
-            Rooms = _rooms.Select((cells, index) => new RoomDefinition { Index = index + 1, Cells = cells }).ToList(),
-            Ladders = [],
-            GoldenLadders = _stage.GoldenLadders.Where(g => g.Room >= 1 && g.Room <= _rooms.Length &&
-                g.Column >= 0 && g.Column <= Columns - 2 && g.Row >= 0 && g.Length >= 1 && g.Row + g.Length <= Rows &&
-                Enumerable.Range(0, g.Length).All(y => Enumerable.Range(0, 2).All(x =>
-                    _rooms[g.Room - 1][(g.Row + y) * Columns + g.Column + x] == TerrainKind.Ladder))).ToList(),
-            Items = _items.ToList(),
-            SoulStones = _stones.ToList(),
-            ExitDoor = _stage.ExitDoor with { Position = new StagePoint(_exitRoom, _exitX, _exitY) },
-            Coffins = _coffins.ToList(),
-            Mechanisms = _mechs.ToList(),
-            PlayerStart = new StagePoint(_startRoom, _startX, _startY),
-        };
+        /// <summary>The edited stage as a definition (see <see cref="StageDocument.ToDefinition"/>).</summary>
+        private StageDefinition CurrentDefinition() => _doc.ToDefinition();
 
         /// <summary>The edited stage in the extractor schema (the same the loader reads).</summary>
         private string BuildJson()
         {
-            using var timing=Perf.Measure("document.snapshot",$"rooms={_rooms.Length}");
+            using var timing=Perf.Measure("document.snapshot",$"rooms={_doc.RoomCount}");
             return StageJsonWriter.Write(CurrentDefinition(), RomContent.Variant);
         }
 
@@ -319,11 +245,11 @@ public partial class EditorScene : SceneBase
             var def = StageLoader.Parse(BuildJson());
             _workspace?.RememberForTest();
             LastEditedStageDef = def;
-            LastEditedStageNumber = _currentStageNumber;
+            LastEditedStageNumber = _doc.Number;
             LastEditedRoom = RoomNumber;
             GameNavigation.StageOverride = def;
             Console.WriteLine($"[Editor] play-test: stage {def.Number}, {def.Rooms.Count} rooms, " +
-                              $"start R{_startRoom} ({def.PlayerStart.X},{def.PlayerStart.Y}), {def.SoulStones.Count} gems");
+                              $"start R{def.PlayerStart.Room} ({def.PlayerStart.X},{def.PlayerStart.Y}), {def.SoulStones.Count} gems");
             GameNavigation.GoTo(GameSceneId.Level);
         }
 
@@ -347,12 +273,13 @@ public partial class EditorScene : SceneBase
                 for (int y = 0; y <= Rows; y++) MsxScreen.Fill(batcher, new Rectangle(0, y * Cell, Columns * Cell, 1), gridColor);
             }
 
-            if (_exitRoom == RoomNumber) DrawExitDoor(batcher, p, _exitX, _exitY);
-            foreach (var s in _stones.Where(s => s.Room == RoomNumber))
+            var door = _doc.ExitDoor.Position;
+            if (door.Room == RoomNumber) DrawExitDoor(batcher, p, door.X, door.Y);
+            foreach (var s in _doc.SoulStones.Where(s => s.Room == RoomNumber))
                 MsxScreen.Draw(batcher, $"soulstone_p{p}", s.X, s.Y);
 
             // Mummies use the 24 px sarcophagus; guards and rocks use their own 16 x 16 sprite.
-            foreach (var c in _coffins.Where(c => c.Position.Room == RoomNumber))
+            foreach (var c in _doc.Coffins.Where(c => c.Position.Room == RoomNumber))
             {
                 if (c.Kind is EnemyKind.Mummy or EnemyKind.GoldMummy)
                 {
@@ -366,11 +293,11 @@ public partial class EditorScene : SceneBase
                 }
             }
 
-            foreach (var item in _items.Where(i => i.Position.Room == RoomNumber))
+            foreach (var item in _doc.Items.Where(i => i.Position.Room == RoomNumber))
                 MsxScreen.Draw(batcher, ItemSprite(item.Kind), item.Position.X, item.Position.Y);
 
             // Rotating doors, trap doors and falling walls are part of the assembled room texture.
-            foreach (var m in _mechs.Where(m => m.Position.Room == RoomNumber && m.Kind == MechanismKind.MovableBlock))
+            foreach (var m in _doc.Mechanisms.Where(m => m.Position.Room == RoomNumber && m.Kind == MechanismKind.MovableBlock))
             {
                 if (RomContent.Flavor == ArtFlavor.Msx1)
                     MsxScreen.Draw(batcher, $"movable_block_p{p}", m.Position.X, m.Position.Y);
@@ -378,10 +305,11 @@ public partial class EditorScene : SceneBase
                     MsxScreen.Draw(batcher, $"soft_p{p}_{i}", m.Position.X + (i % 2) * 8, m.Position.Y + (i / 2) * 8);
             }
 
-            if (_startRoom == RoomNumber)
+            var start = _doc.PlayerStart;
+            if (start.Room == RoomNumber)
             {
-                MsxScreen.Draw(batcher, "vick_s0_00", _startX, _startY - 8);
-                Outline(batcher, new Rectangle(_startX - 1, _startY - 9, 18, 26), Color.Cyan);
+                MsxScreen.Draw(batcher, "vick_s0_00", start.X, start.Y - 8);
+                Outline(batcher, new Rectangle(start.X - 1, start.Y - 9, 18, 26), Color.Cyan);
             }
 
             _workspace?.DrawCanvasOverlay(batcher);

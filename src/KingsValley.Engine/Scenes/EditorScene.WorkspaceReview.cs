@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,7 +54,7 @@ public partial class EditorScene
             private void ConfirmDeleteRoom()
             {
                 FinishStroke();
-                if (_editor._rooms.Length <= 1) { _status = "A level needs at least one room."; _rebuild = true; return; }
+                if (_editor._doc.RoomCount <= 1) { _status = "A level needs at least one room."; _rebuild = true; return; }
                 _message = $"Delete room {_editor.RoomNumber:00}? Its terrain and objects are removed and the rooms after it are renumbered. Undo restores it.";
                 _pending = DeleteCurrentRoom; _modal = "delete-room"; _rebuild = true;
             }
@@ -65,7 +65,7 @@ public partial class EditorScene
                 Change(() =>
                 {
                     var stage = StageEditing.RemoveRoom(_editor.CurrentDefinition(), room);
-                    _editor.ApplyLoadedStage(stage, _editor._currentStageNumber, Math.Min(room, stage.Rooms.Count));
+                    _editor.ApplyLoadedStage(stage, _editor._doc.Number, Math.Min(room, stage.Rooms.Count));
                 });
                 _selection = null; _clipboard = null; _worldFitPending = true;
                 if (_overview) RefreshWorldBounds();
@@ -76,14 +76,14 @@ public partial class EditorScene
             private void StepRoom(int delta)
             {
                 FinishStroke();
-                int count = _editor._rooms.Length;
+                int count = _editor._doc.RoomCount;
                 SelectWorldRoom((_editor.RoomNumber - 1 + delta + count) % count + 1, center: true);
                 _selection = null; _rebuild = true;
                 _status = $"Room {_editor.RoomNumber:00} of {count:00}  (PageUp / PageDown)";
             }
 
             private string Summary() =>
-                $"{_editor._rooms.Length} rooms · {_editor._stones.Count} stones · {_editor._coffins.Count} foes";
+                $"{_editor._doc.RoomCount} rooms · {_editor._doc.SoulStones.Count} stones · {_editor._doc.Coffins.Count} foes";
 
             private static readonly (string Keys, string Action)[] Shortcuts =
             {
@@ -121,7 +121,7 @@ public partial class EditorScene
             private int _reviewProbeUpdates;
 
             /// <summary>
-            /// Integration check for Check, the Test guard, Delete room and Undo on a real template. It ends with
+            /// Integration check for Check, the Test guard, Delete room, dragging and Undo on a real template. It ends with
             /// the soul stones removed and the first problem outlined, so a screenshot shows the result; nothing is
             /// saved except the usual recovery copy.
             /// </summary>
@@ -129,16 +129,26 @@ public partial class EditorScene
             {
                 if (!_reviewProbe || ++_reviewProbeUpdates != 60) return;
                 if (CurrentIssues().Count != 0) throw new InvalidOperationException("The review probe needs a template without problems.");
-                int rooms = _editor._rooms.Length;
+                int rooms = _editor._doc.RoomCount;
                 if (rooms > 1)
                 {
                     DeleteCurrentRoom();
-                    if (_editor._rooms.Length != rooms - 1) throw new InvalidOperationException("Delete room did not remove the room.");
+                    if (_editor._doc.RoomCount != rooms - 1) throw new InvalidOperationException("Delete room did not remove the room.");
                     Undo();
-                    if (_editor._rooms.Length != rooms) throw new InvalidOperationException("Undo did not restore the deleted room.");
+                    if (_editor._doc.RoomCount != rooms) throw new InvalidOperationException("Undo did not restore the deleted room.");
                     Diagnostics.EditorPerformanceLog.Event("probe", "review_delete_room_pass", $"rooms={rooms}");
                 }
-                Change(() => { foreach (int room in _editor._stones.Select(s => s.Room).Distinct().ToArray()) _editor.UpdateRoomTexture(room); _editor._stones.Clear(); });
+                var start = _editor._doc.PlayerStart;
+                SelectWorldRoom(start.Room);
+                var grab = new Point(start.X / 8, start.Y / 8);
+                if (_editor._doc.ObjectAt(start.Room, grab.X, grab.Y) is not { Kind: StageObjectKind.PlayerStart } vick)
+                    throw new InvalidOperationException("The review probe could not pick up Vick.");
+                _stroke = _editor.BuildJson(); BeginDrag(vick, grab); DragTo(new Point(grab.X - 2, grab.Y)); _drag = null; FinishStroke();
+                if (_editor._doc.PlayerStart != start with { X = start.X - 16 }) throw new InvalidOperationException("Dragging did not move Vick two cells.");
+                Undo();
+                if (_editor._doc.PlayerStart != start) throw new InvalidOperationException("Undo did not return Vick.");
+                Diagnostics.EditorPerformanceLog.Event("probe", "review_drag_pass", $"from={start}");
+                Change(() => { foreach (int room in _editor._doc.SoulStones.Select(s => s.Room).Distinct().ToArray()) _editor.UpdateRoomTexture(room); _editor._doc.SoulStones.Clear(); });
                 TestWithCheck();
                 if (_modal != "test-issues") throw new InvalidOperationException("Test started a level without soul stones.");
                 _modal = null;
